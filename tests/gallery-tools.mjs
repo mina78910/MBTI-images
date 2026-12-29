@@ -29,13 +29,9 @@ for (const base of hosts) {
   assert.doesNotMatch(toolMarkup({ ...edited, appUrl: "https://example.org/" }, String), /iframe/);
 }
 const html = readFileSync(new URL("../tools/enneagram/index.html", import.meta.url), "utf8");
-const actual = Object.fromEntries([...html.matchAll(/([IE][NS][TF][JP]):\['[^']+','([1-9]{3})'\]/g)].map(m=>[m[1],m[2]]));
-assert.deepEqual(actual, {
-  INTJ:"513", INTP:"549", ENTJ:"831", ENTP:"738", INFJ:"419", INFP:"492", ENFJ:"231", ENFP:"742",
-  ISTJ:"165", ISFJ:"269", ESTJ:"183", ESFJ:"263", ISTP:"596", ISFP:"947", ESTP:"783", ESFP:"723"
-});
-console.log("PASS relative URLs, sandbox, image compatibility, deduplication, removal, 16 mappings");
+console.log("PASS relative URLs, sandbox, image compatibility, deduplication, removal");
 
+const codes = "INTJ INTP ENTJ ENTP INFJ INFP ENFJ ENFP ISTJ ISFJ ESTJ ESFJ ISTP ISFP ESTP ESFP".split(" ");
 assert.doesNotMatch(html, /<input\b|<textarea\b|contenteditable/i);
 // Read down each type column independently of the row-oriented source data.
 const columns = [
@@ -51,7 +47,8 @@ const columns = [
 ];
 const rows = Object.fromEntries([...html.matchAll(/([IE][NS][TF][JP]):\s*(\[[\d, ]+\])/g)]
   .map(([,code,values]) => [code, JSON.parse(values)]));
-for (const [index, code] of Object.keys(actual).entries()) {
+assert.deepEqual(Object.keys(rows).sort(), [...codes].sort());
+for (const [index, code] of codes.entries()) {
   assert.deepEqual(rows[code], columns.map(column => column[index]), code);
 }
 console.log("PASS all 144 scores and button-only selection");

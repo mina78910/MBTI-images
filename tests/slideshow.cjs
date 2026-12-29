@@ -78,7 +78,25 @@ async function checkImageOnlyView(page, term, count) {
    const body=imports.map(n=> n==='GoogleAuthProvider'?'export class GoogleAuthProvider {}':n==='onAuthStateChanged'?'export function onAuthStateChanged(auth,cb){cb(null)}':n==='onSnapshot'?'export function onSnapshot(q,cb){cb({docs:Array.from({length:40},(_,i)=>({id:String(i),data:()=>({title:"Image "+i,tags:[i%2?"odd":"even"],sortOrder:i,createdAt:{seconds:i},imageUrl:"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27640%27%20height=%27360%27%3E%3C/svg%3E"})}))})}':`export function ${n}(){return {}}`).join('\n');
    await route.fulfill({contentType:'application/javascript',body});
   });
-  await page.goto('http://127.0.0.1:8000'); await page.waitForFunction(()=>document.querySelectorAll('#gallery .viewer-card').length===40);
+  await page.goto('http://127.0.0.1:8000'); await page.waitForFunction(()=>document.querySelectorAll('#gallery img').length===40);
+  assert.equal(await page.locator('#gallery .viewer-card').count(),41);
+  assert.equal(await page.locator('#gallery .tool-card').count(),1);
+  assert(await page.locator('#addTool').isHidden());
+  await page.locator('#imageOnlyToggle').check();
+  assert.equal(await page.locator('#gallery img').count(),40);
+  assert.equal(await page.locator('#gallery iframe').count(),0);
+  await page.locator('#imageOnlyToggle').uncheck();
+  await page.locator('#searchInput').fill('エニアグラム');
+  await page.locator('#searchInput').press('Tab');
+  await page.locator('.tool-start').click();
+  const tool = page.frameLocator('.tool-open iframe');
+  await tool.locator('#t5 text').first().click();
+  assert.deepEqual(await tool.locator('#keys .match').allTextContents(),['INTJ','INTP','ISTJ','ISTP']);
+  await tool.getByText('ISTJ',{exact:true}).first().click();
+  assert.deepEqual(await tool.locator('#list b').allTextContents(),['1','6','5']);
+  await page.locator('.tool-close').click();
+  assert.equal(await page.locator('#sizeRange').inputValue(),'240');
+  assert(await page.locator('#toolbar').isVisible());
   // Filtered dataset, including exclusion, remains the only rendered slideshow content.
   await page.locator('#searchInput').fill('even'); assert.equal(await page.locator('#gallery .viewer-card').count(),20);
   await checkImageOnlyView(page,'even',20);
@@ -147,7 +165,7 @@ async function checkImageOnlyView(page, term, count) {
    .replace('script nomodule src="legacy-viewer.js"','script src="legacy-viewer.js"');
   return route.fulfill({contentType:'text/html',body:html});
  });
- await legacy.route('https://firestore.googleapis.com/**',route=>route.fulfill({json:{documents:Array.from({length:30},(_,i)=>({name:'materials/'+i,fields:{title:{stringValue:'Image '+i},tags:{arrayValue:{values:[{stringValue:i%2?'odd':'even'}]}},imageUrl:{stringValue:'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27640%27%20height=%27360%27%3E%3C/svg%3E'}}}))}}));
+ await legacy.route('https://firestore.googleapis.com/**',route=>route.fulfill({json:{documents:[{name:'materials/tool-enneagram',fields:{type:{stringValue:'app'}}},...Array.from({length:30},(_,i)=>({name:'materials/'+i,fields:{title:{stringValue:'Image '+i},tags:{arrayValue:{values:[{stringValue:i%2?'odd':'even'}]}},imageUrl:{stringValue:'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27640%27%20height=%27360%27%3E%3C/svg%3E'}}}))]}}));
  await legacy.goto('http://127.0.0.1:8000/');
  await legacy.waitForFunction(()=>document.querySelectorAll('#gallery .viewer-card').length===30);
  await legacy.locator('#searchInput').fill('odd');assert.equal(await legacy.locator('#gallery .viewer-card').count(),15);

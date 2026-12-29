@@ -880,6 +880,7 @@
       .toolbar-toggle-mobile { display: inline; }
     }
   </style>
+  <link rel="stylesheet" href="gallery-tools.css">
 </head>
 <body>
   <button id="toolbarOpenFixed" class="toolbar-open-fixed" type="button" hidden>開く</button>
@@ -918,7 +919,7 @@
             <label for="searchInput">タグ検索</label>
             <span class="tag-info-wrapper">
               <button id="tagInfoButton" class="tag-info-button" type="button" aria-expanded="false" aria-controls="tagInfoPanel" aria-label="タグ検索の仕様を表示">i</button>
-              <span id="tagInfoPanel" class="tag-info-panel" role="status" hidden>タグ検索は大文字・小文字を区別しません。スペース・カンマ・読点区切りで複数入力すると、いずれかのタグに一致する画像を表示します。検索中のタグはURLにも保存されるため、そのURLを共有すると同じタグ検索状態で開けます。</span>
+              <span id="tagInfoPanel" class="tag-info-panel" role="status" hidden>タグ検索は大文字・小文字を区別しません。スペース・カンマ・読点区切りで複数入力すると、いずれかのタグに一致する資料を表示します。検索中のタグはURLにも保存されるため、そのURLを共有すると同じタグ検索状態で開けます。</span>
             </span>
           </div>
           <input id="searchInput" type="search" placeholder="例: NT、内向、チーム" autocomplete="off" aria-label="タグで資料を検索">
@@ -935,7 +936,7 @@
             <div class="tag-picker-heading">
               <div>
                 <p id="tagPickerTitle" class="tag-picker-title">全タグ一覧</p>
-                <p class="tag-picker-help">登録済み画像のタグを重複なしで表示します。クリックすると「タグ検索」に追加されます。</p>
+                <p class="tag-picker-help">登録済み資料のタグを重複なしで表示します。クリックすると「タグ検索」に追加されます。</p>
               </div>
               <button id="tagPickerClose" class="tag-picker-close" type="button" aria-label="タグ一覧を閉じる">×</button>
             </div>
@@ -965,6 +966,7 @@
             <span id="uploadLabel">画像を追加</span>
             <input id="imageUpload" type="file" accept="image/*" multiple aria-label="追加する画像を選択" disabled>
           </label>
+          <button id="addTool" type="button" class="upload-control" hidden>ツールを追加</button>
         </div>
         <div class="status-area" aria-live="polite">
           <p id="uploadNote" class="upload-note" hidden>PCでは画像ファイルの選択に加えて、クリップボードの画像をそのまま Ctrl+V / ⌘V で貼り付けて追加できます。アップロードにはGoogleログインが必要です。</p>
@@ -974,6 +976,27 @@
     </section>
     <section id="gallery" class="gallery" aria-label="MBTI資料サンプル一覧"></section>
   </main>
+  <dialog id="toolEditor" class="tool-editor" aria-labelledby="toolHeading" hidden>
+    <form id="toolForm">
+      <h2 id="toolHeading">ツールを追加</h2>
+      <label>タイトル
+        <input class="tag-input" name="toolTitle" required maxlength="100" autofocus>
+      </label>
+      <label>ツールのURL
+        <input class="tag-input" name="appUrl" required placeholder="tools/enneagram/" autocomplete="off">
+        <small>この画像集の tools フォルダ内に公開済みのページを指定してください。</small>
+      </label>
+      <label>タグ
+        <input class="tag-input" name="tags" placeholder="例：エニアグラム、MBTI、ツール">
+        <small>複数ある場合は読点またはカンマで区切ります。</small>
+      </label>
+      <div id="toolError" role="alert"></div>
+      <footer>
+        <button type="button" class="auth-button" id="cancelTool">キャンセル</button>
+        <button type="submit" class="sort-save-button">保存</button>
+      </footer>
+    </form>
+  </dialog>
 
   <!--
     Read-only ES5 fallback for browsers without JavaScript modules (including
@@ -986,8 +1009,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-    import { getFirestore, addDoc, collection, deleteDoc, onSnapshot, query, serverTimestamp, updateDoc, doc, writeBatch } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+    import { getFirestore, addDoc, collection, deleteDoc, onSnapshot, query, serverTimestamp, updateDoc, doc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
     import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-storage.js";
+
+    import { firstTool, galleryEntries, toolPath, toolMarkup, connectTools } from "./gallery-tools.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwIdnlDMOsu_dVvyDluC7TI-aa_dK6SFs",
@@ -1051,6 +1076,15 @@
     const mobileToolbarQuery = window.matchMedia("(max-width: 560px)");
     let toolbarScrollLockY = 0;
     let isLandscapeView = false;
+    const imageOnly = document.getElementById("imageOnlyToggle");
+    const addTool = document.getElementById("addTool");
+    const editor = document.getElementById("toolEditor");
+    const toolForm = document.getElementById("toolForm");
+    const toolError = document.getElementById("toolError");
+    const renderCards = connectTools(gallery, toolbar, setToolbarVisible);
+    let needsRegistration = false;
+    let registering = false;
+    let editingToolId = null;
 
 
     function updateOrientationToggle() {
@@ -1084,6 +1118,90 @@
     function canUpload() {
       return Boolean(currentUser && currentUser.uid === ADMIN_UID);
     }
+
+    // Register the built-in card once through the normal administrator session.
+    // Concurrent logins never overwrite a document or restore a removed card.
+    async function registerFirstTool() {
+      if (!needsRegistration || !canUpload() || registering) return;
+      registering = true;
+      const { id, ...metadata } = firstTool;
+      const target = doc(db, "materials", id);
+      const ownerId = currentUser.uid;
+      try {
+        await runTransaction(db, async transaction => {
+          const existing = await transaction.get(target);
+          if (!existing.exists()) {
+            transaction.set(target, { ...metadata, ownerId, createdAt: serverTimestamp() });
+          }
+        });
+      } catch (error) {
+        showFirebaseError("早見図のFirestore登録", error);
+      } finally {
+        registering = false;
+      }
+    }
+
+    function editTool(item) {
+      if (!canUpload() || (item && item.type !== "app")) return;
+      editingToolId = item?.id || null;
+      document.getElementById("toolHeading").textContent = item ? "ツールを編集" : "ツールを追加";
+      toolForm.elements.toolTitle.value = item?.title || "";
+      toolForm.elements.appUrl.value = item?.appUrl || "";
+      toolForm.elements.tags.value = item ? itemTags(item).join("、") : "ツール";
+      toolError.textContent = "";
+      editor.hidden = false;
+      editor.showModal();
+    }
+
+    editor.addEventListener("close", () => { editor.hidden = true; });
+    addTool.addEventListener("click", () => editTool(null));
+    document.getElementById("cancelTool").addEventListener("click", () => editor.close());
+    toolForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const save = toolForm.querySelector('[type="submit"]');
+      if (save.disabled || !canUpload()) return;
+      const id = editingToolId;
+      const title = toolForm.elements.toolTitle.value.trim();
+      const appUrl = toolPath(toolForm.elements.appUrl.value);
+      const submittedTags = toolForm.elements.tags.value.split(/[,、，]/).map(canonicalTagName).filter(Boolean);
+      const tags = [...new Map(submittedTags.map(tag => [tag.toLowerCase(), tag])).values()];
+      if (!title || !appUrl) {
+        toolError.textContent = "タイトルと、この画像集内のURL（例：tools/enneagram/）を指定してください。";
+        return;
+      }
+      if (materials.some(item => item.id !== id && item.type === "app" && toolPath(item.appUrl) === appUrl)) {
+        toolError.textContent = "このツールは登録済みです。一覧から編集できます。";
+        return;
+      }
+      save.disabled = true;
+      toolError.textContent = "";
+      try {
+        const response = await fetch(appUrl, { method: "HEAD", cache: "no-store" });
+        if (!response.ok || toolPath(response.url) !== appUrl || !response.headers.get("content-type")?.startsWith("text/html")) {
+          toolError.textContent = "公開済みのHTMLが見つかりません。URLを確認してください。";
+          return;
+        }
+        if (!canUpload() || !editor.open || id !== editingToolId) return;
+        const info = { title, appUrl, tags };
+        if (id) {
+          if (!materials.some(item => item.id === id && item.type === "app")) {
+            toolError.textContent = "このツールはすでに一覧から外れています。";
+            return;
+          }
+          await updateDoc(doc(db, "materials", id), { ...info, updatedAt: serverTimestamp() });
+        } else {
+          await addDoc(collection(db, "materials"), {
+            ...info, type: "app", ownerId: currentUser.uid, createdAt: serverTimestamp()
+          });
+        }
+        editor.close();
+        showSuccessMessage("「" + title + "」を保存しました。");
+      } catch (error) {
+        toolError.textContent = "ツールを保存できませんでした。通信状態と管理者権限を確認してください。";
+      } finally {
+        save.disabled = false;
+      }
+    });
 
     function shouldLockToolbarScroll() {
       return !isLandscapeView && mobileToolbarQuery.matches && !toolbar.hidden && !toolbarContent.hidden;
@@ -1273,7 +1391,7 @@
       if (!tagName) return;
 
       const title = item.title || item.originalFileName || "この画像";
-      if (!window.confirm(`「${tagName}」タグを${title}から外しますか？\nこの画像からタグの紐づけだけを外します。タグマスタ自体は削除しません。`)) return;
+      if (!window.confirm(`「${tagName}」タグを${title}から外しますか？\nこの資料からタグの紐づけだけを外します。タグマスタ自体は削除しません。`)) return;
 
       const remainingTags = itemTags(item).filter((tag) => tag.toLowerCase() !== tagName.toLowerCase());
       if (remainingTags.length === itemTags(item).length) return;
@@ -1410,7 +1528,8 @@
       const excludeQueryText = excludeSearchInput.value.trim().toLowerCase();
       return sortedMaterials()
         .map((item, displayIndex) => ({ item, displayIndex, materialIndex: materials.findIndex((material) => material.id === item.id) }))
-        .filter(({ item }) => matchesSearch(item, queryText, excludeQueryText));
+        .filter(({ item }) => !(imageOnly.checked && item.type === "app") &&
+          matchesSearch(item, queryText, excludeQueryText));
     }
 
     function renderGallery() {
@@ -1420,38 +1539,41 @@
       const visibleItems = visibleEntries();
 
       if (!visibleItems.length) {
-        gallery.innerHTML = `<p class="empty-message">${queryText || excludeQueryText ? "条件に一致する画像がありません。検索タグや除外タグを変更してください。" : "Firestoreに保存された画像はまだありません。"}</p>`;
+        renderCards(`<p class="empty-message">${imageOnly.checked ? "表示できる画像がありません。ツールを含めるには「画像のみ表示」を解除してください。" : queryText || excludeQueryText ? "条件に一致する資料がありません。検索タグや除外タグを変更してください。" : "表示できる資料はまだありません。"}</p>`);
         saveOrderButton.disabled = true;
         return;
       }
 
-      gallery.innerHTML = visibleItems.map(({ item, materialIndex }, visibleIndex) => {
+      renderCards(visibleItems.map(({ item, materialIndex }, visibleIndex) => {
         const title = escapeHtml(item.title || item.originalFileName || "無題の画像");
-        const src = escapeHtml(item.imageUrl);
+        const isTool = item.type === "app";
+        const media = isTool ? toolMarkup(item, escapeHtml) : `
+            <button class="image-button" type="button" data-index="${materialIndex}" aria-label="${title}を表示">
+              <div class="image-wrap"><img src="${escapeHtml(item.imageUrl)}" alt="${title}"></div>
+            </button>`;
         const isLoggedIn = Boolean(currentUser);
-        const canEditTags = canUpload();
+        const canEditTags = canUpload() && !(needsRegistration && item.id === firstTool.id);
         const tags = itemTags(item).map((value) => {
           const escapedValue = escapeHtml(value);
           if (!canEditTags) return `<span class="tag-chip">${escapedValue}</span>`;
-          return `<button class="tag-chip" type="button" data-remove-tag-index="${materialIndex}" data-tag="${escapedValue}" aria-label="${title}から${escapedValue}タグを外す" title="クリックしてこの画像からタグを外す">${escapedValue}</button>`;
+          return `<button class="tag-chip" type="button" data-remove-tag-index="${materialIndex}" data-tag="${escapedValue}" aria-label="${title}から${escapedValue}タグを外す" title="クリックしてこの資料からタグを外す">${escapedValue}</button>`;
         }).join("");
         const adminControls = canEditTags ? `
           <div class="card-admin-actions">
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="-1" ${visibleIndex === 0 ? "disabled" : ""}>前へ</button>
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="1" ${visibleIndex === visibleItems.length - 1 ? "disabled" : ""}>後へ</button>
+            ${isTool ? `<button type="button" class="replace-control" data-edit-tool="${materialIndex}" ${editor.showModal ? "" : "hidden"}>ツールを編集</button>` : `
             <label class="replace-control" for="replace-${escapeHtml(item.id)}" aria-label="${title}を上書き">
               画像を上書き
               <input id="replace-${escapeHtml(item.id)}" class="sr-only replace-input" type="file" accept="image/*" data-replace-index="${materialIndex}">
-            </label>
-            <button class="delete-button" type="button" data-delete-index="${materialIndex}" aria-label="${title}を削除">画像を削除</button>
+            </label>`}
+            <button class="delete-button" type="button" data-delete-index="${materialIndex}" aria-label="${title}を削除">${isTool ? "一覧から外す" : "画像を削除"}</button>
           </div>
         ` : "";
 
         return `
-          <article class="viewer-card" draggable="${canEditTags}" data-material-id="${escapeHtml(item.id)}">
-            <button class="image-button" type="button" data-index="${materialIndex}" aria-label="${title}を表示">
-              <div class="image-wrap"><img src="${src}" alt="${title}"></div>
-            </button>
+          <article class="viewer-card${isTool ? " tool-card" : ""}" draggable="${canEditTags}" data-material-id="${escapeHtml(item.id)}">
+            ${media}
             <div class="card-details">
               <div class="tag-list" aria-label="${title}のタグ">${tags || "<span class=\"upload-note\">タグなし</span>"}</div>
               ${isLoggedIn ? `
@@ -1465,13 +1587,17 @@
             </div>
           </article>
         `;
-      }).join("");
-      saveOrderButton.disabled = !canUpload() || !visibleItems.length;
+      }).join(""));
+      saveOrderButton.disabled = !canUpload() || !visibleItems.length ||
+        (needsRegistration && visibleItems.some(({ item }) => item.id === firstTool.id));
     }
 
     function updateAuthUi() {
       const uploadAllowed = canUpload() && !isUploading && !replacingMaterialId;
       imageUpload.disabled = !uploadAllowed;
+      addTool.hidden = !canUpload() || !editor.showModal;
+      addTool.disabled = !uploadAllowed;
+      if (!canUpload() && editor.open) editor.close();
       uploadControl.hidden = !currentUser;
       uploadNote.hidden = !currentUser;
       uploadControl.setAttribute("aria-disabled", String(!uploadAllowed));
@@ -1567,6 +1693,18 @@
       if (!item) return;
 
       const title = item.title || item.originalFileName || "この画像";
+      if (item.type === "app") {
+        if (!window.confirm(`「${title}」を一覧から外しますか？ツールのファイルは残ります。`)) return;
+        const target = doc(db, "materials", item.id);
+        try {
+          if (item.id === firstTool.id) await updateDoc(target, { removed: true, updatedAt: serverTimestamp() });
+          else await deleteDoc(target);
+          showSuccessMessage(`「${title}」を一覧から外しました。`);
+        } catch (error) {
+          showFirebaseError("ツールの登録解除", error);
+        }
+        return;
+      }
       if (!window.confirm(`${title}を削除しますか？この操作は元に戻せません。`)) return;
 
       try {
@@ -1592,7 +1730,7 @@
       }
 
       const item = materials[index];
-      if (!item || !file) return false;
+      if (!item || item.type === "app" || !file) return false;
 
       const validationMessage = validateImageFile(file);
       if (validationMessage) {
@@ -1743,6 +1881,7 @@
     });
 
     document.addEventListener("paste", async (event) => {
+      if (editor.open) return;
       const clipboardFiles = [...event.clipboardData?.items || []]
         .filter((item) => item.kind === "file")
         .map((item) => item.getAsFile())
@@ -1776,6 +1915,11 @@
     });
 
     gallery.addEventListener("click", async (event) => {
+      const edit = event.target.closest("[data-edit-tool]");
+      if (edit) {
+        editTool(materials[Number(edit.dataset.editTool)]);
+        return;
+      }
       const listToggle = event.target.closest(".tag-list-toggle");
       if (listToggle) {
         const form = listToggle.closest(".tag-form");
@@ -1799,7 +1943,7 @@
       }
 
       const deleteButton = event.target.closest(".delete-button");
-      const moveButton = event.target.closest(".move-button");
+      const moveButton = event.target.closest("[data-move-index]");
       if (moveButton) {
         moveVisibleItem(Number(moveButton.dataset.moveIndex), Number(moveButton.dataset.moveDirection));
         return;
@@ -1934,6 +2078,9 @@
       renderGallery();
     });
     sortSelect.addEventListener("change", renderGallery);
+    imageOnly.addEventListener("change", () => {
+      if (materials.some(item => item.type === "app")) renderGallery();
+    });
     saveOrderButton.addEventListener("click", saveCurrentOrder);
     if (initialTagQuery) {
       searchInput.value = initialTagQuery;
@@ -1951,13 +2098,16 @@
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       updateAuthUi();
+      registerFirstTool();
     });
 
     onSnapshot(query(collection(db, "materials")), (snapshot) => {
-      materials.splice(0, materials.length, ...snapshot.docs.map((documentSnapshot) => ({
-        id: documentSnapshot.id,
-        ...documentSnapshot.data()
+      const catalog = galleryEntries(snapshot.docs.map(snapshotDoc => ({
+        ...snapshotDoc.data(), id: snapshotDoc.id
       })));
+      materials.splice(0, materials.length, ...catalog.entries);
+      needsRegistration = catalog.needsRegistration;
+      if (!snapshot.metadata?.fromCache) registerFirstTool();
       if (!hasInitializedSort) {
         sortSelect.value = materials.some((item) => Number.isFinite(item.sortOrder)) ? "custom" : "createdAt";
         hasInitializedSort = true;

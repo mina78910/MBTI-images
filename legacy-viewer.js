@@ -202,7 +202,12 @@
       }
       try { response = JSON.parse(request.responseText); } catch (error) { showError("Firestoreの応答を読み取れませんでした。"); return; }
       documents = response.documents || [];
-      for (index = 0; index < documents.length; index += 1) materials.push(documentToMaterial(documents[index]));
+      for (index = 0; index < documents.length; index += 1) {
+        // Scripted tools require modules. Keep this read-only viewer image-only.
+        if (firestoreValue((documents[index].fields || {}).type) !== "app") {
+          materials.push(documentToMaterial(documents[index]));
+        }
+      }
       if (response.nextPageToken) loadPage(response.nextPageToken);
       else {
         sortSelect.value = "createdAt";

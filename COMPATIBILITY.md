@@ -56,3 +56,36 @@ or realtime updates. Refresh the page to retrieve later Firestore changes.
 
 The fallback depends on the existing Firestore rule which allows public reads
 of `materials`. Keep write access restricted to the administrator.
+
+## Interactive tools
+
+Publish each self-contained tool as `tools/<slug>/index.html`. Use a short
+ASCII directory name (letters, numbers, underscores or hyphens). In the expanded
+administrator menu choose 「ツールを追加」, enter a title, the relative URL
+(e.g. `tools/enneagram/`), and comma-separated tags. The gallery validates
+the URL against its own tools directory, checks for an HTML response and
+stores the relative path in Firestore. Updating that HTML updates both
+the thumbnail and the expanded view at the next load. Only put public
+content here. Both Vercel and GitHub Pages serve these files.
+
+Documents in `materials` without `type: "app"` keep their image behavior.
+Apps use `appUrl`, `title`, `tags`, `ownerId`, `createdAt`, and the same optional
+ordering fields as images. They have no image upload, overwrite, or Storage
+deletion. 「一覧から外す」 removes a registration, not the deployed HTML.
+Image-only mode and the read-only legacy viewer omit apps.
+
+The Enneagram card ships as a default entry in `gallery-tools.js`. The first
+administrator session with no matching record creates `materials/tool-enneagram`
+in a Firestore transaction. The transaction never overwrites an existing record.
+A saved document takes precedence, including a removal marker (`removed: true`)
+to prevent automatic re-creation. No changes to Firebase rules are needed.
+
+Each iframe is sandboxed with scripts only. To fit the card to the tool's
+content it may send `{type: "gallery-height", height: number}` to its parent on
+resize and when receiving `gallery-measure`. It may send `gallery-close` on Escape.
+The viewer accepts those messages only from the active iframe. Opening
+`?tool=enneagram` expands the tool in its normal position within the list.
+
+Run `node tests/gallery-tools.mjs` (Node 22.12 or later) for offline checks.
+The browser test above also covers the mixed list, a reverse lookup, the
+return to the grid, image-only mode and an app record in the legacy response.

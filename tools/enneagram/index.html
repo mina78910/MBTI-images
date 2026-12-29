@@ -16,16 +16,30 @@ section{grid-column:2;grid-row:1;background:white;border:1px solid #e3e6f0;box-s
 figure{margin:0;grid-column:1;grid-row:1;text-align:center}
 svg{display:block;width:100%;max-height:min(74vh, 640px);overflow:visible}
 svg text{fill:#19223b;font-weight:750;text-anchor:middle}
-.face{transition:opacity .18s}
-.off .face{opacity:.59;filter:grayscale(.8)}
+/* A panel has a score only on the result side of the diagram. */
+.face path{transition:fill-opacity .15s,fill .15s}
+.sector[data-level=mid] path, svg.selected .sector[aria-pressed=false] path{fill-opacity:.28}
+.sector[data-level=low] path{fill:#e0e3ea}
+.sector[data-level=low] .face{filter:grayscale(1)}
+.sector[data-level=low] .face text{fill:#656d7c}
+.sector[data-level=high] path,.sector[aria-pressed=true] path{stroke:#fff;stroke-width:6}
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;font-weight:650}
 h2{font-weight:750;font-size:17px;margin:0}
 .line{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #reset{font-size:14px;color:#5544ac;padding:6px}
-#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#keys button{position:relative;min-height:50px;padding:0;background:var(--bg);color:var(--c);border-radius:9px;letter-spacing:.4px}
-#keys button:hover{box-shadow:inset 0 0 0 1px currentColor}
-#keys [aria-pressed=true]{background:var(--c);color:white}
+#keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.family{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;color:var(--ink)}
+.family[data-group=SJ]{--ink:#16568f;--soft:#e0f0ff;--bright:#81c5ff}
+.family[data-group=NT]{--ink:#62429e;--soft:#f0eaff;--bright:#bea1ff}
+.family[data-group=NF]{--ink:#126448;--soft:#def7ec;--bright:#74dbae}
+.family[data-group=SP]{--ink:#785000;--soft:#fff2cc;--bright:#ffcd55}
+.family-name{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750;letter-spacing:.07em}
+.family-name::after{content:"";flex:1;height:2px;background:var(--bright)}
+#keys button{position:relative;min-height:48px;padding:0;background:var(--soft);border-radius:9px;letter-spacing:.4px}
+#keys button[data-level=high]{background:var(--bright);box-shadow:inset 0 0 0 2px var(--ink);color:#19223b;font-weight:800}
+#keys button[data-level=low]{background:#e4e7ed;color:#626b7f}
+#keys button[aria-pressed=true]{background:var(--ink);color:white}
+#keys button:focus-visible,#keys button:hover{outline:2px solid var(--ink);outline-offset:1px}
 #keys.scored button{padding:19px 0 2px}
 #keys .score{position:absolute;top:3px;right:4px;font-size:14px;line-height:18px;padding:0 5px;border-radius:6px;background:white}
 .score{font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;font-style:normal;font-weight:500}
@@ -43,7 +57,6 @@ article{margin-top:17px;padding-top:16px;border-top:1px solid #e3e6ef}
 .row b{display:grid;place-items:center;height:33px;width:33px;border-radius:50%;font-size:19px}
 .row .description{font-size:14px;color:#535c76}
 .row .score{margin-left:auto;font-size:18px}
-small{display:block;font-size:13px;color:#676f86;line-height:1.7;margin-top:14px}
 
 @media(max-width:820px){
 main{display:flex;flex-direction:column;padding:18px 0;gap:14px;max-width:540px}
@@ -51,7 +64,9 @@ section{display:contents}
 aside,article,figure{width:100%}
 article{order:3;margin:0;padding:14px 4px}
 h1{padding:14px 0}
-#keys{gap:6px}
+#keys{gap:9px 12px}
+.family{gap:5px}
+.family-name{font-size:13px}
 #keys button{min-height:45px;font-size:14px}
 #keys .score{font-size:13px;line-height:17px}
 .legend{margin-top:10px}
@@ -60,16 +75,9 @@ svg{max-height:none;width:106%;margin-inline:-3%}
 
 figcaption{font-size:14px;color:#505a76;margin-top:10px}
 
-svg g[role=button]{cursor:pointer;outline:none;touch-action:manipulation}
-
-svg g[role=button]:focus-visible path:first-child{stroke:#353557;stroke-width:7}
-
-@media(hover:hover){svg g[role=button]:hover .face{opacity:1;filter:brightness(.96)}
-}
-
-#keys button.dim{background:repeating-linear-gradient(-45deg,#eff0f5 0 5px,#e6e8ef 5px 6px);color:#626b7f}
-
-#keys button.match{box-shadow:inset 0 0 0 2px var(--c)}
+.sector{cursor:pointer;outline:none;touch-action:manipulation}
+.sector:focus-visible path{stroke:#353557;stroke-width:7}
+@media(hover:hover){.sector:hover .face path{stroke:#535f7e;stroke-width:4}}
 
 #list.reverse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 
@@ -105,37 +113,24 @@ svg g[role=button]:focus-visible path:first-child{stroke:#353557;stroke-width:7}
 <div id="keys"></div>
 <div class="legend">相関値
   <span class="score" data-level="high">400以上</span>
-  <span class="score" data-level="mid">20〜399</span>
-  <span class="score" data-level="low">0〜19</span>
+  <span class="score" data-level="mid">51〜399</span>
+  <span class="score" data-level="low">50以下</span>
 </div>
 </aside>
-<article aria-live="polite"><h2 id="title"></h2><div id="list"></div><small>網掛けは元の対応表で候補外のタイプです。相関表の数値が高くても、候補に含まれない場合があります。</small></article>
+<article aria-live="polite"><h2 id="title"></h2><div id="list"></div></article>
 </section>
-<figure><svg viewBox="-312 -296 624 610" role="group" aria-label="エニアグラム9タイプの対応図"><defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#8791a6" opacity=".24"/></pattern></defs></svg><figcaption></figcaption>
+<figure><svg viewBox="-312 -296 624 610" role="group" aria-label="エニアグラム9タイプの対応図"></svg><figcaption></figcaption>
 </figure>
 </main>
 <script>
-// The order of the 16 keys also defines the four rows of buttons.
-const data = {
-  INTJ:['建築家','513'],
-  INTP:['論理学者','549'],
-  ENTJ:['指揮官','831'],
-  ENTP:['討論者','738'],
-  INFJ:['提唱者','419'],
-  INFP:['仲介者','492'],
-  ENFJ:['主人公','231'],
-  ENFP:['運動家','742'],
-  ISTJ:['管理者','165'],
-  ISFJ:['擁護者','269'],
-  ESTJ:['幹部','183'],
-  ESFJ:['領事','263'],
-  ISTP:['巨匠','596'],
-  ISFP:['冒険家','947'],
-  ESTP:['起業家','783'],
-  ESFP:['エンターテイナー','723']
+// Each group forms a 2 × 2 block. The two rows in a block are I then E.
+const groups = {
+  SJ: { ISTJ:"管理者", ISFJ:"擁護者", ESTJ:"幹部", ESFJ:"領事" },
+  NT: { INTJ:"建築家", INTP:"論理学者", ENTJ:"指揮官", ENTP:"討論者" },
+  NF: { INFJ:"提唱者", INFP:"仲介者", ENFJ:"主人公", ENFP:"運動家" },
+  SP: { ISTP:"巨匠", ISFP:"冒険家", ESTP:"起業家", ESFP:"エンターテイナー" }
 };
-// Columns are types 1–9. These raw values and the original candidate list
-// above come from different tables. Do not derive one from the other.
+// One matrix drives both directions. Columns correspond to types 1 through 9.
 const scores = {
   INTJ: [470,  10, 321, 256, 1694, 275,   21, 561,  72],
   INTP: [ 31,   4,  27, 106, 1125, 222,   50,  29, 274],
@@ -156,14 +151,24 @@ const scores = {
 };
 
 function scoreLevel(value) {
-  return value >= 400 ? "high" : value >= 20 ? "mid" : "low";
+  return value >= 400 ? "high" : value > 50 ? "mid" : "low";
 }
 
-function setScore(node, value) {
-  const text = node.querySelector("text") ?? node;
+function spotlight(ids, scoreFor) {
+  return ids.filter(id => scoreLevel(scoreFor(id)) === "high")
+    .sort((a, b) => scoreFor(b) - scoreFor(a));
+}
+
+function setScore(panel, value) {
+  const badge = panel.querySelector(".score");
+  const text = badge.querySelector("text") ?? badge;
   text.textContent = value ?? "";
-  if (value == null) node.removeAttribute("data-level");
-  else node.dataset.level = scoreLevel(value);
+  if (value == null) {
+    panel.removeAttribute("data-level");
+    badge.removeAttribute("data-level");
+  } else {
+    panel.dataset.level = badge.dataset.level = scoreLevel(value);
+  }
 }
 
 function scoreLabel(value) {
@@ -176,7 +181,9 @@ const types = [null,...'理想家 献身者 達成者 個性派 分析家 慎重
       animals=['','🐻‍❄️','🐰','🐧','🐱','🦉','🐺','🐶','🦁','🐹'];
 const el = id => document.getElementById(id);
 const svg = document.querySelector("svg");
-const keys = Object.keys(data);
+const names = Object.assign({}, ...Object.values(groups));
+const keys = Object.keys(names);
+const typeNumbers = types.slice(1).map((_, index) => index + 1);
 let activeCode = "";
 let selected = 0;
 
@@ -197,15 +204,14 @@ const positions = [null,
 ];
 
 // Type 9 is at twelve o'clock, with 1–8 clockwise around the outside.
-for (let n = 1; n <= 9; n++) {
+for (const n of typeNumbers) {
   const angle = n * 40;
   const [sx, sy, x, y] = positions[n];
   const path = `M0 0 L${point(angle - 20, 308)} L${point(angle + 20, 308)} Z`;
   svg.insertAdjacentHTML("beforeend", `
-    <g id="t${n}" role="button" tabindex="0" aria-label="タイプ${n} ${types[n]}">
+    <g id="t${n}" class="sector" role="button" tabindex="0" aria-label="タイプ${n} ${types[n]}">
       <g class="face">
         <path d="${path}" fill="${colors[n]}" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"/>
-        <path class="shade" d="${path}" fill="url(#lines)"/>
         ${label(x-20,y,43,n)}${label(x+19,y-2,34,animals[n])}${label(x,y+32,24,types[n])}
       </g>
       <g class="score" transform="translate(${sx} ${sy})"><rect x="-40" y="-19" width="80" height="38" rx="15"/><text y="10" font-size="28"></text></g>
@@ -221,16 +227,22 @@ for (let n = 1; n <= 9; n++) {
 }
 svg.insertAdjacentHTML("beforeend", '<circle r="111" fill="white" stroke="#f6f7fc" stroke-width="5"/><g id="center"></g>');
 
-keys.forEach((key, index) => {
-  const row = Math.floor(index / 4);
-  const button = document.createElement("button");
-  button.dataset.code = key;
-  button.innerHTML = `<span class="code">${key}</span><span class="score"></span>`;
-  button.style.setProperty("--bg", ["#eee8fc", "#ddf5ec", "#e0efff", "#fff0cc"][row]);
-  button.style.setProperty("--c", ["#6443ac", "#12684d", "#255e97", "#845309"][row]);
-  button.onclick = () => choose(key);
-  el("keys").append(button);
-});
+for (const [group, members] of Object.entries(groups)) {
+  const block = document.createElement("div");
+  block.className = "family";
+  block.dataset.group = group;
+  block.setAttribute("role", "group");
+  block.setAttribute("aria-label", group);
+  block.innerHTML = `<span class="family-name" aria-hidden="true">${group}</span>`;
+  for (const code of Object.keys(members)) {
+    const button = document.createElement("button");
+    button.dataset.code = code;
+    button.innerHTML = `<span class="code">${code}</span><span class="score"></span>`;
+    button.onclick = () => choose(code);
+    block.append(button);
+  }
+  el("keys").append(block);
+}
 
 function reverse(n) {
   selected = n;
@@ -246,56 +258,52 @@ function choose(key) {
 
 function draw() {
   const key = activeCode;
-  const value = data[key];
-  const ids = selected ? String(selected) : value ? value[1] : "123456789";
-  const matches = keys.filter(code => data[code][1].includes(selected));
+  const byType = n => scores[key]?.[n - 1];
+  const byCode = code => scores[code][selected - 1];
   document.querySelector("figcaption").textContent = selected
     ? "MBTIを選ぶと図に相関値が出ます。"
     : "番号を選ぶとMBTI側に相関値が出ます。";
   el("keys").classList.toggle("scored", !!selected);
-  for (const button of el("keys").children) {
+  for (const button of el("keys").querySelectorAll("button")) {
     const code = button.dataset.code;
-    const match = matches.includes(code);
-    const score = selected ? scores[code][selected - 1] : null;
-    setScore(button.querySelector(".score"), score);
+    const score = selected ? byCode(code) : null;
+    setScore(button, score);
     button.setAttribute("aria-label", code + scoreLabel(score));
     button.setAttribute("aria-pressed", code === key);
-    button.classList.toggle("dim", !!selected && !match);
-    button.classList.toggle("match", !!selected && match);
   }
-  for (let n = 1; n <= 9; n++) {
+  svg.classList.toggle("selected", !!selected);
+  for (const n of typeNumbers) {
     const sector = el("t" + n);
-    const off = !ids.includes(n);
-    const score = scores[key]?.[n - 1];
-    setScore(sector.querySelector(".score"), score);
+    const score = byType(n);
+    setScore(sector, score);
     sector.setAttribute("aria-label", "タイプ" + n + " " + types[n] + scoreLabel(score));
     sector.setAttribute("aria-pressed", selected === n);
-    sector.classList.toggle("off", off);
-    sector.querySelector(".shade").style.display = off ? "" : "none";
   }
   el("list").classList.toggle("reverse", !!selected);
   if (selected) {
+    const matches = spotlight(keys, byCode);
     el("center").innerHTML = label(0,-39,20,"タイプ" + selected) +
       label(0,7,34,types[selected]) + label(0,48,18,"MBTI " + matches.length + "件");
-    el("title").textContent = "タイプ" + selected + "に対応するMBTI（" + matches.length + "件）";
+    el("title").textContent = "タイプ" + selected + "｜相関値400以上";
     el("list").replaceChildren(...matches.map(code => {
       const button = document.createElement("button");
-      button.innerHTML = `${code}<span class="score"></span><span class="description">${data[code][0]}</span>`;
-      setScore(button.querySelector(".score"), scores[code][selected - 1]);
+      button.innerHTML = `${code}<span class="score"></span><span class="description">${names[code]}</span>`;
+      setScore(button, byCode(code));
       button.onclick = () => choose(code);
       return button;
     }));
     return;
   }
-  el("center").innerHTML = label(0,-37,16,value ? "MBTI" : "エニアグラム") +
-    label(0,12,40,value ? key : "全9タイプ") + label(0,48,18,value ? value[0] : "一覧");
-  el("title").textContent = value ? key + "の候補" : "エニアグラム全9タイプ";
-  el("list").replaceChildren(...[...ids].map(n => {
+  const ids = key ? spotlight(typeNumbers, byType) : typeNumbers;
+  el("center").innerHTML = label(0,-37,16,key ? "MBTI" : "エニアグラム") +
+    label(0,12,40,key || "全9タイプ") + label(0,48,18,key ? names[key] : "一覧");
+  el("title").textContent = key ? key + "｜相関値400以上" : "エニアグラム全9タイプ";
+  el("list").replaceChildren(...ids.map(n => {
     const row = document.createElement("div");
     row.className = "row";
     row.innerHTML = `<b style="background:${colors[n]}">${n}</b>
       <strong>${types[n]}</strong><span class="description">${long[n]}</span><span class="score"></span>`;
-    setScore(row.querySelector(".score"), scores[key]?.[n - 1]);
+    setScore(row, byType(n));
     return row;
   }));
 }

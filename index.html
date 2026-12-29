@@ -959,7 +959,7 @@
           </div>
           <div class="auth-actions" aria-live="polite">
             <span id="authStatus">ログインしていません</span>
-            <button id="loginButton" class="auth-button" type="button">管理者ログイン</button>
+            <button id="loginButton" class="auth-button" type="button" disabled>ログイン準備中…</button>
             <button id="logoutButton" class="auth-button" type="button" hidden>ログアウト</button>
           </div>
           <label id="uploadControl" class="upload-control" for="imageUpload" aria-disabled="true" hidden>
@@ -969,6 +969,10 @@
           <button id="addTool" type="button" class="upload-control" hidden>ツールを追加</button>
         </div>
         <div class="status-area" aria-live="polite">
+          <div id="loginHelp" class="auth-actions" hidden>
+            <span id="loginMessage" class="upload-note"></span>
+            <button id="loginInTab" class="auth-button" type="button" hidden>このタブでログイン</button>
+          </div>
           <p id="uploadNote" class="upload-note" hidden>PCでは画像ファイルの選択に加えて、クリップボードの画像をそのまま Ctrl+V / ⌘V で貼り付けて追加できます。アップロードにはGoogleログインが必要です。</p>
           <div id="operationStatus" class="status-message" hidden></div>
         </div>
@@ -1008,10 +1012,11 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
     import { getFirestore, addDoc, collection, deleteDoc, onSnapshot, query, serverTimestamp, updateDoc, doc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
     import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-storage.js";
 
+    import { bindLogin } from "./gallery-login.js";
     import { firstTool, galleryEntries, toolPath, toolMarkup, connectTools } from "./gallery-tools.js";
 
     const firebaseConfig = {
@@ -1859,12 +1864,12 @@
       }
     }
 
-    loginButton.addEventListener("click", async () => {
-      try { await signInWithPopup(auth, provider); }
-      catch (error) {
-        console.error("Google login failed", error);
-        showFirebaseError("Googleログイン", error);
-      }
+    const loginAuthChanged = bindLogin({
+      popup: () => signInWithPopup(auth, provider),
+      redirect: () => signInWithRedirect(auth, provider),
+      result: () => getRedirectResult(auth),
+      showMenu: () => setToolbarExpanded(true),
+      showError: error => showFirebaseError("Googleログイン", error)
     });
 
     logoutButton.addEventListener("click", async () => {
@@ -2097,6 +2102,7 @@
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
+      loginAuthChanged(user);
       updateAuthUi();
       registerFirstTool();
     });

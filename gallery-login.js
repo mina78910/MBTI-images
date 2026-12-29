@@ -34,7 +34,10 @@ export function bindLogin({ popup, redirect, result, showMenu, showError }) {
     help.hidden = !text;
     // On a narrow screen the menu itself scrolls and the next action may
     // otherwise appear below its bottom edge.
-    if (text) help.scrollIntoView({ block: "nearest" });
+    // Wait for the busy label to revert, since the buttons may wrap.
+    if (text) queueMicrotask(() => {
+      if (!help.hidden) help.scrollIntoView({ block: "nearest" });
+    });
   }
 
   async function start(inTab) {

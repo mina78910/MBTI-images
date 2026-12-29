@@ -90,10 +90,23 @@ async function checkImageOnlyView(page, term, count) {
   await page.locator('#searchInput').press('Tab');
   await page.locator('.tool-start').click();
   const tool = page.frameLocator('.tool-open iframe');
-  await tool.locator('#t5 text').first().click();
-  assert.deepEqual(await tool.locator('#keys .match').allTextContents(),['INTJ','INTP','ISTJ','ISTP']);
+  assert.equal(await tool.locator('input, textarea').count(),0);
+  assert.equal(await tool.locator('#t5 .score').textContent(),'1694');
+  await tool.locator('#t5 .score').click();
+  assert.equal(await tool.locator('#keys .score[data-level]').count(),16);
+  assert.equal(await tool.locator('[data-code=ESFJ] .score').textContent(),'0');
+  assert.equal(await tool.locator('[data-code=ISTJ] .score').textContent(),'179');
+  assert.deepEqual(await tool.locator('#keys .match .code').allTextContents(),['INTJ','INTP','ISTJ','ISTP']);
   await tool.getByText('ISTJ',{exact:true}).first().click();
   assert.deepEqual(await tool.locator('#list b').allTextContents(),['1','6','5']);
+  assert.equal(await tool.locator('#keys .score[data-level]').count(),0);
+  assert.equal(await tool.locator('svg .score[data-level]').count(),9);
+  assert.deepEqual(await tool.locator('#list .score').allTextContents(),['668','497','179']);
+  for (const [id,score,level] of [[1,'668','high'],[5,'179','mid'],[7,'0','low']]) {
+   assert.equal(await tool.locator(`#t${id} .score[data-level="${level}"]`).textContent(),score);
+  }
+  await tool.locator('#reset').click();
+  assert.equal(await tool.locator('svg .score[data-level], #keys .score[data-level], #list .score[data-level]').count(),0);
   await page.locator('.tool-close').click();
   assert.equal(await page.locator('#sizeRange').inputValue(),'240');
   assert(await page.locator('#toolbar').isVisible());

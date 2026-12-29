@@ -107,7 +107,16 @@ async function checkImageOnlyView(page, term, count) {
    assert.equal(await element.locator('.score').getAttribute('data-level'),level);
    assert.equal(await element.locator('.score').textContent(),String(value));
   }
-  assert.deepEqual(await tool.locator('#list b').allTextContents(),['5','8','1']);
+  const triads=tool.locator('#triads button');
+  const groups=['891','234','567','378','126','459','279','135','468','147','258','369'];
+  assert.deepEqual(await triads.evaluateAll(buttons=>buttons.map(b=>b.dataset.types)),groups);
+  async function checkTriads(high) {
+   assert.deepEqual(await triads.evaluateAll(buttons=>buttons.map(b=>b.dataset.level)),
+    groups.map(group=>high.includes(group)?'high':'low'));
+  }
+  const litTypes=()=>tool.locator('svg .sector[data-level=high]').evaluateAll(nodes=>nodes.map(n=>n.id));
+  assert.deepEqual(await litTypes(),['t1','t5','t8']);
+  await checkTriads(['891','567','378','126','459','135','468','147','258']);
   await checkScore('#t5',1694,'high');
   await tool.locator('#t5 .score').click();
   assert.equal(await tool.locator('#keys button[data-level]').count(),16);
@@ -115,22 +124,39 @@ async function checkImageOnlyView(page, term, count) {
   await checkScore('[data-code=ISTJ]',179,'mid');
   await checkScore('[data-code=INTJ]',1694,'high');
   assert.deepEqual(await tool.locator('#keys button[data-level=high] .code').allTextContents(),['INTJ','INTP']);
-  assert.deepEqual(await tool.locator('#list .score').allTextContents(),['1694','1125']);
+  await checkTriads(['567','459','135','258']);
   await tool.locator('[data-code=ISTJ]').click();
-  assert.deepEqual(await tool.locator('#list b').allTextContents(),['1','6']);
+  assert.deepEqual(await litTypes(),['t1','t6']);
+  await checkTriads(['891','567','126','135','468','147','369']);
   assert.equal(await tool.locator('#keys button[data-level]').count(),0);
   assert.equal(await tool.locator('svg .sector[data-level]').count(),9);
-  assert.deepEqual(await tool.locator('#list .score').allTextContents(),['668','497']);
   await checkScore('#t1',668,'high');
+  await checkScore('#t6',497,'high');
   await checkScore('#t5',179,'mid');
   await checkScore('#t7',0,'low');
   await tool.locator('[data-code=INTP]').click();
   await checkScore('#t7',50,'low');
   await tool.locator('#t7 .score').click();
   await checkScore('[data-code=INTP]',50,'low');
+  // A group matches any one score >= 400. ISFJ and ISTP stay dim even though
+  // the sum of their three scores exceeds 400.
+  const thinking=tool.locator('#triads button[data-types="567"]');
+  await thinking.click();
+  await checkTriads(['567']);
+  assert.deepEqual(await litTypes(),['t5','t6','t7']);
+  assert.equal(await tool.locator('svg .sector[data-level=low]').count(),6);
+  assert.deepEqual(await tool.locator('#keys button[data-level=high] .code').allTextContents(),
+   ['ISTJ','INTJ','INTP','ENTP','ENFP','ISFP','ESTP','ESFP']);
+  assert.equal(await tool.locator('#keys button[data-level=low]').count(),8);
+  assert.equal(await tool.locator('svg .score[data-level], #keys .score[data-level]').count(),0);
+  const levels=tool.locator('svg [data-level], #keys [data-level], #triads button[data-level]');
+  await thinking.click();
+  assert.equal(await levels.count(),0);
+  await tool.locator('[data-code=ISTJ]').click();
+  await checkScore('#t1',668,'high');
   await tool.locator('#reset').click();
-  assert.equal(await tool.locator('svg [data-level], #keys [data-level], #list [data-level]').count(),0);
-  assert.equal(await tool.locator('#list .row').count(),9);
+  assert.equal(await levels.count(),0);
+  assert.equal(await triads.count(),12);
   await page.locator('.tool-close').click();
   assert.equal(await page.locator('#sizeRange').inputValue(),'240');
   assert(await page.locator('#toolbar').isVisible());

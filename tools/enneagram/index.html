@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBTI × エニアグラム早見図</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#202742;background:#f6f7fc;font:16px system-ui,"Yu Gothic",sans-serif}
+header{background:white;border-bottom:1px solid #e1e5ef}
+h1,main{width:min(1160px,92%);margin:auto}
+h1{display:flex;align-items:center;gap:12px;font-size:clamp(17px,2vw,22px);padding:20px 0}
+h1 i{width:33px;height:33px;background:conic-gradient(from -20deg,#af96eb,#f69abe,#75d0ff,#83aafa,#6ee0da,#aace6e,#ffda62,#ffac57,#f18682);border-radius:50%;mask:radial-gradient(transparent 29%,black 31%)}
+main{display:grid;grid-template-columns:1.5fr 1fr;gap:5%;align-items:center;padding:36px 0}
+section{grid-column:2;grid-row:1;background:white;border:1px solid #e3e6f0;box-shadow:0 8px 32px #24274908;padding:clamp(20px,2.5vw,34px);border-radius:24px}
+figure{margin:0;grid-column:1;grid-row:1;text-align:center}
+svg{display:block;width:100%;max-height:min(74vh, 640px);overflow:visible}
+svg text{fill:#19223b;font-weight:750;text-anchor:middle}
+g{transition:opacity .18s}
+g.off{opacity:.52;filter:grayscale(.8)}
+button,input{font:inherit;color:inherit;border:none;background:none}
+button{cursor:pointer;font-weight:650}
+label,h2{font-weight:750;font-size:17px;margin:0}
+.line{display:flex;align-items:center;justify-content:space-between}
+#reset{font-size:14px;color:#5544ac;padding:6px}
+#entry{border:1.5px solid #c7cbe0;display:flex;align-items:center;border-radius:12px;padding:10px 15px;margin:12px 0 16px;gap:14px}
+#entry:focus-within{outline:2px solid #8373d9}
+input{outline:none;width:100%;min-width:0;font-weight:750;font-size:21px;letter-spacing:2px}
+#name{white-space:nowrap;color:#606780;font-size:14px}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#keys button{background:var(--bg);color:var(--c);border-radius:9px;padding:10px 0;letter-spacing:.4px}
+#keys button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#keys [aria-pressed=true]{background:var(--c);color:white}
+article{margin-top:24px;padding-top:21px;border-top:1px solid #e3e6ef}
+#list{margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0}
+.row b{display:grid;place-items:center;height:33px;width:33px;border-radius:50%;font-size:19px}
+.row span{font-size:14px;color:#535c76;margin-left:auto}
+small{display:block;font-size:13px;color:#676f86;line-height:1.7;margin-top:14px}
+
+@media(max-width:820px){
+main{display:flex;flex-direction:column;padding:18px 0;gap:14px;max-width:540px}
+section{display:contents}
+aside,article,figure{width:100%}
+article{order:3;margin:0;padding:14px 4px}
+h1{padding:14px 0}
+#entry{background:white;margin:7px 0 10px;padding:7px 12px}
+#keys{gap:6px}
+#keys button{padding:7px 0;font-size:14px}
+svg{max-height:none}
+}
+
+figcaption{font-size:14px;color:#505a76;margin-top:10px}
+
+svg g[role=button]{cursor:pointer;outline:none;touch-action:manipulation}
+
+svg g[role=button]:focus-visible path:first-child{stroke:#353557;stroke-width:7}
+
+@media(hover:hover){svg g[role=button]:hover{opacity:1;filter:brightness(.96)}
+}
+
+#keys button.dim{background:repeating-linear-gradient(-45deg,#eff0f5 0 5px,#e6e8ef 5px 6px);color:#777f92}
+
+#keys button.match{box-shadow:inset 0 0 0 2px var(--c)}
+
+#list.reverse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+
+.reverse button{text-align:left;padding:6px 2px;font-size:15px}
+
+.reverse span{display:block;color:#58617a;font-weight:400;font-size:14px}
+
+.reverse button:hover{text-decoration:underline}
+
+
+/* An embedded card uses the gallery's title and scrolls with the gallery.
+   Keep height independent of vh to avoid a frame resize feedback loop. */
+.embedded { overflow: hidden; }
+.embedded header { display: none; }
+.embedded main { padding: 16px 0; }
+.embedded svg { max-height: 580px; }
+@media (max-width: 480px) {
+  #keys button { min-height: 36px; }
+  #name { font-size: 12px; }
+  .line { flex-wrap: wrap; }
+  .row { gap: 6px; }
+  .row span { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header><h1><i></i>MBTI × エニアグラム早見図</h1></header>
+<main>
+<section>
+<aside>
+<div class="line"><label for="code">MBTIを入力・選択</label><button id="reset">全タイプを表示</button></div>
+<div id="entry"><input id="code" placeholder="例：INTJ" autocomplete="off" spellcheck="false" autocapitalize="characters"><span id="name"></span></div><div id="keys"></div>
+</aside>
+<article aria-live="polite"><h2 id="title"></h2><div id="list"></div><small>対応表に基づく候補です。掲載順は確率や診断結果を示すものではありません。</small></article>
+</section>
+<figure><svg viewBox="-312 -296 624 610" role="group" aria-label="エニアグラム9タイプの対応図"><defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#8791a6" opacity=".24"/></pattern></defs></svg><figcaption>番号を選ぶと、対応するMBTIに色がつきます。</figcaption>
+</figure>
+</main>
+<script>
+// The order of the 16 keys also defines the four rows of buttons.
+const data = {
+  INTJ:['建築家','513'],
+  INTP:['論理学者','549'],
+  ENTJ:['指揮官','831'],
+  ENTP:['討論者','738'],
+  INFJ:['提唱者','419'],
+  INFP:['仲介者','492'],
+  ENFJ:['主人公','231'],
+  ENFP:['運動家','742'],
+  ISTJ:['管理者','165'],
+  ISFJ:['擁護者','269'],
+  ESTJ:['幹部','183'],
+  ESFJ:['領事','263'],
+  ISTP:['巨匠','596'],
+  ISFP:['冒険家','947'],
+  ESTP:['起業家','783'],
+  ESFP:['エンターテイナー','723']
+};
+const types = [null,...'理想家 献身者 達成者 個性派 分析家 慎重派 楽天家 統率者 調停者'.split(' ')],
+      long=[null,...'改革する人 人を助ける人 達成する人 個性的な人 調べる人 忠実な人 熱中する人 挑戦する人 平和をもたらす人'.split(' ')],
+      colors='- #ffb2d2 #8fd8ff #93bdff #7ce1df #b9e47c #ffde74 #ffb35d #ff968e #c7aff8'.split(' '),
+      animals=['','🐻‍❄️','🐰','🐧','🐱','🦉','🐺','🐶','🦁','🐹'];
+const el = id => document.getElementById(id);
+const input = el("code");
+const svg = document.querySelector("svg");
+const keys = Object.keys(data);
+let selected = 0;
+
+function point(angle, radius) {
+  const radians = angle * Math.PI / 180;
+  return [Math.sin(radians) * radius, -Math.cos(radians) * radius];
+}
+
+function label(x, y, size, text) {
+  return `<text x="${x}" y="${y}" font-size="${size}">${text}</text>`;
+}
+
+// Type 9 is at twelve o'clock, with 1–8 clockwise around the outside.
+for (let n = 1; n <= 9; n++) {
+  const angle = n * 40;
+  const [x, y] = point(angle, 206);
+  const path = `M0 0 L${point(angle - 20, 308)} L${point(angle + 20, 308)} Z`;
+  svg.insertAdjacentHTML("beforeend", `
+    <g id="t${n}" role="button" tabindex="0" aria-label="タイプ${n} ${types[n]}">
+      <path d="${path}" fill="${colors[n]}" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"/>
+      <path class="shade" d="${path}" fill="url(#lines)"/>
+      ${label(x,y-17,43,n)}${label(x,y+11,23,types[n])}${label(x,y+52,34,animals[n])}
+    </g>`);
+  const sector = el("t" + n);
+  sector.onclick = () => reverse(selected === n ? 0 : n);
+  sector.onkeydown = event => {
+    if (["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) sector.onclick();
+    }
+  };
+}
+svg.insertAdjacentHTML("beforeend", '<circle r="111" fill="white" stroke="#f6f7fc" stroke-width="5"/><g id="center"></g>');
+
+keys.forEach((key, index) => {
+  const row = Math.floor(index / 4);
+  const button = document.createElement("button");
+  button.textContent = key;
+  button.style.setProperty("--bg", ["#eee8fc", "#ddf5ec", "#e0efff", "#fff0cc"][row]);
+  button.style.setProperty("--c", ["#6443ac", "#12684d", "#255e97", "#845309"][row]);
+  button.onclick = () => choose(key);
+  el("keys").append(button);
+});
+
+function reverse(n) {
+  selected = n;
+  input.value = "";
+  draw();
+}
+
+function choose(key) {
+  selected = 0;
+  input.value = key;
+  draw();
+}
+
+function draw() {
+  const key = input.value.normalize("NFKC").toUpperCase().replace(/\s/g, "");
+  const value = keys.includes(key) ? data[key] : null;
+  const ids = selected ? String(selected) : value ? value[1] : "123456789";
+  const matches = keys.filter(code => data[code][1].includes(selected));
+  el("name").textContent = value ? value[0] : "";
+  for (const button of el("keys").children) {
+    const match = matches.includes(button.textContent);
+    button.setAttribute("aria-pressed", button.textContent === key);
+    button.classList.toggle("dim", !!selected && !match);
+    button.classList.toggle("match", !!selected && match);
+  }
+  for (let n = 1; n <= 9; n++) {
+    const sector = el("t" + n);
+    const off = !ids.includes(n);
+    sector.setAttribute("aria-pressed", selected === n);
+    sector.classList.toggle("off", off);
+    sector.querySelector(".shade").style.display = off ? "" : "none";
+  }
+  el("list").classList.toggle("reverse", !!selected);
+  if (selected) {
+    el("center").innerHTML = label(0,-39,20,"タイプ" + selected) +
+      label(0,7,34,types[selected]) + label(0,48,18,"MBTI " + matches.length + "件");
+    el("title").textContent = "タイプ" + selected + "に対応するMBTI（" + matches.length + "件）";
+    el("list").replaceChildren(...matches.map(code => {
+      const button = document.createElement("button");
+      button.innerHTML = code + "<span>" + data[code][0] + "</span>";
+      button.onclick = () => choose(code);
+      return button;
+    }));
+    return;
+  }
+  el("center").innerHTML = label(0,-37,16,value ? "MBTI" : "エニアグラム") +
+    label(0,12,40,value ? key : "全9タイプ") + label(0,48,18,value ? value[0] : "一覧");
+  el("title").textContent = value ? key + "の候補" : key ? "16タイプから選択してください" : "エニアグラム全9タイプ";
+  el("list").innerHTML = [...ids].map(n => `
+    <div class="row"><b style="background:${colors[n]}">${n}</b>
+    <strong>${types[n]}</strong><span>${long[n]}</span></div>`).join("");
+}
+
+input.oninput = () => { selected = 0; draw(); };
+input.onfocus = () => input.select();
+input.onkeydown = event => { if (event.key === "Enter") input.blur(); };
+el("reset").onclick = () => choose("");
+const params = new URLSearchParams(location.search);
+const num = params.get("ennea");
+if (/^[1-9]$/.test(num)) reverse(Number(num));
+else choose(params.get("mbti") ?? "INTJ");
+
+if (window.parent !== window && window.ResizeObserver) {
+  document.body.classList.add("embedded");
+  const reportHeight = () => parent.postMessage({
+    type: "gallery-height", height: Math.ceil(document.body.getBoundingClientRect().height) + 1
+  }, "*");
+  new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener("resize", reportHeight);
+  window.addEventListener("message", event => {
+    if (event.source === parent && event.data?.type === "gallery-measure") reportHeight();
+  });
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape") parent.postMessage({ type: "gallery-close" }, "*");
+  });
+}
+</script>
+</body>
+</html>

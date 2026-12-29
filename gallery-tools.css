@@ -46,7 +46,16 @@
 }
 .tool-bar strong { margin-right: auto; }
 .tool-bar a { color: #5240ae; font-size: .82rem; }
-.tool-card { min-width: 0; }
+.tool-card {
+  min-width: 0;
+  background: #ffe3e3;
+  border-color: #f5baba;
+}
+.tool-card .card-details { background: transparent; }
+.tool-card .tool-stage {
+  margin: 6px 6px 0;
+  border-radius: calc(var(--radius) - 6px);
+}
 .tool-card .tool-close, .tool-open .tool-start { display: none; }
 .gallery .tool-open {
   display: flex;
@@ -58,7 +67,7 @@
 }
 .tool-open .tool-bar { order: -1; padding: 12px 90px 12px 14px; }
 .tool-open .tool-close { display: inline-block; }
-.tool-open .tool-stage { aspect-ratio: auto; }
+.tool-open .tool-stage { aspect-ratio: auto; margin-top: 0; }
 .tool-open .tool-frame {
   width: 100%;
   height: var(--tool-height, 80vh);

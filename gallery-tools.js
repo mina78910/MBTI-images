@@ -1,4 +1,4 @@
-// Only load published HTML under this gallery's own tools/<slug>/ directory.
+// Only load HTML from this gallery's own tools/<slug>/ or slide-decks/<slug>/ directory.
 // Store a relative URL so the same document works on Vercel and GitHub Pages.
 export const firstTool = Object.freeze({
   id: "tool-enneagram",
@@ -8,54 +8,92 @@ export const firstTool = Object.freeze({
   appUrl: "tools/enneagram/"
 });
 
-export function toolPath(input, base = document.baseURI) {
+export const firstSlide = Object.freeze({
+  id: "slide-horney",
+  type: "app",
+  title: "エニアグラムの追従型・主張型・遊離型を見分ける",
+  tags: ["スライド", "エニアグラム", "ホーナイ", "追従", "主張", "遊離", "MBTI"],
+  appUrl: "slide-decks/horney/"
+});
+export const builtIns = [firstTool, firstSlide];
+export const photoPath = "slide-decks/photos/";
+
+export const toolPath = (input, base) => localPath("tools/", input, base);
+export const slidePath = (input, base) => localPath("slide-decks/", input, base);
+
+function localPath(directory, input, base = document.baseURI) {
   if (typeof input !== "string" || !input.trim()) return "";
   try {
-    const root = new URL("./tools/", base);
+    const root = new URL("./" + directory, base);
     const url = new URL(input.trim(), base);
     if (!url.href.startsWith(root.href) || url.username || url.password) return "";
     const match = /^([a-z0-9][a-z0-9_-]{0,63})(?:\/(?:index\.html)?)?$/i.exec(url.href.slice(root.href.length));
-    return match ? "tools/" + match[1] + "/" : "";
+    return match ? directory + match[1] + "/" : "";
   } catch {
     return "";
   }
 }
 
-// The shipped card works before the first administrator visit. Firestore wins
-// thereafter, including edits and intentional removal. Never mutate image data.
+// Show built-ins before the first admin visit. Never overwrite an edit or a removal.
 export function galleryEntries(records) {
-  const registered = records.some(item => item.id === firstTool.id ||
-    (item.type === "app" && toolPath(item.appUrl) === firstTool.appUrl));
+  const pending = builtIns.filter(entry => !records.some(item => item.id === entry.id ||
+    (item.type === "app" && (toolPath(item.appUrl) || slidePath(item.appUrl)) === entry.appUrl)));
   const entries = records.filter(item => item.type !== "app" || !item.removed);
-  if (!registered) {
-    entries.push({ ...firstTool, createdAt: { seconds: Date.parse("2026-12-29T10:45:00Z") / 1000 } });
+  for (const item of pending) {
+    const date = item.id === firstTool.id ? "2026-12-29T10:45:00Z" : "2026-12-30T07:30:00Z";
+    entries.push({ ...item, createdAt: { seconds: Date.parse(date) / 1000 } });
   }
-  return { entries, needsRegistration: !registered };
+  return { entries, pending };
 }
 
 export function toolMarkup(item, escapeHtml) {
-  const path = toolPath(item.appUrl);
-  if (!path) return '<p class="empty-message">ツールのURLを確認してください。</p>';
-  const title = escapeHtml(item.title || "ツール");
+  const slide = slidePath(item.appUrl);
+  const path = slide || toolPath(item.appUrl);
+  if (!path) return '<p class="empty-message">資料のURLを確認してください。</p>';
+  const title = escapeHtml(item.title || (slide ? "スライド" : "ツール"));
+  const action = slide ? "スライドを見る" : "操作する";
+  const href = slide === photoPath ? "?slide=" + encodeURIComponent("photos." + item.id) : path;
   return `
     <div class="tool-stage">
-      <iframe class="tool-frame" src="${path}" title="${title}" sandbox="allow-scripts"
+      <iframe class="tool-frame" src="${path}" title="${title}" sandbox="allow-scripts" ${slide ? "allowfullscreen" : ""}
         loading="lazy" referrerpolicy="no-referrer" inert tabindex="-1"></iframe>
-      <button type="button" class="tool-start" aria-label="${title}を操作する"><span>操作する</span></button>
+      <button type="button" class="tool-start" aria-label="${title}を${slide ? "見る" : action}"><span>${action}</span></button>
     </div>
     <div class="tool-bar">
       <strong>${title}</strong>
-      <a href="${path}" target="_blank" rel="noopener noreferrer">別タブで開く</a>
+      <a href="${href}" target="_blank" rel="noopener noreferrer">別タブで開く</a>
       <button class="tool-close" type="button">一覧に戻す</button>
     </div>`;
 }
 
 // A small card shows the live page at thumbnail scale. Expanding reuses the
 // same iframe, so the tool runs inside the list without resizing other cards.
-export function connectTools(gallery, toolbar, setToolbarVisible) {
+export function connectTools(gallery, toolbar, setToolbarVisible, getMaterials) {
   let active = null;
   let restoreToolbar = false;
   let initialTool = new URL(location.href).searchParams.get("tool");
+  let initialSlide = new URL(location.href).searchParams.get("slide");
+
+  function syncDeck(card) {
+    if (!card.classList.contains("slide-card")) return;
+    const frame = card.querySelector("iframe");
+    const message = { type: "deck-view", open: card === active };
+    if (frame.getAttribute("src") === photoPath) {
+      const items = new Map(getMaterials().map(item => [item.id, item]));
+      const ids = items.get(card.dataset.materialId)?.slideIds;
+      message.photos = (Array.isArray(ids) ? ids : []).map(id => {
+        const item = items.get(id);
+        return { url: item?.imageUrl, title: item?.title };
+      });
+    }
+    frame.contentWindow?.postMessage(message, "*");
+  }
+
+  function wideMode(value) {
+    active?.classList.toggle("deck-wide", value);
+    document.body.classList.toggle("gallery-wide", value);
+  }
+
   const resize = window.ResizeObserver && new ResizeObserver(entries => {
     for (const { target, contentRect } of entries) {
       target.style.setProperty("--preview-scale", contentRect.width / 1280);
@@ -65,7 +103,9 @@ export function connectTools(gallery, toolbar, setToolbarVisible) {
   function collapse(focus = true) {
     if (!active) return;
     const card = active;
+    wideMode(false);
     active = null;
+    syncDeck(card);
     card.classList.remove("tool-open");
     const frame = card.querySelector("iframe");
     frame.setAttribute("inert", "");
@@ -90,7 +130,9 @@ export function connectTools(gallery, toolbar, setToolbarVisible) {
     frame.tabIndex = 0;
     frame.loading = "eager";
     frame.contentWindow?.postMessage({ type: "gallery-measure" }, "*");
-    card.querySelector(".tool-close").focus({ preventScroll: true });
+    syncDeck(card);
+    if (card.classList.contains("slide-card")) frame.focus({ preventScroll: true });
+    else card.querySelector(".tool-close").focus({ preventScroll: true });
     card.scrollIntoView({ block: "start" });
   }
 
@@ -102,9 +144,18 @@ export function connectTools(gallery, toolbar, setToolbarVisible) {
     if (event.key === "Escape" && active && !document.querySelector("dialog[open]") && toolbar.hidden) collapse();
   });
   window.addEventListener("message", event => {
+    if (event.data?.type === "deck-ready") {
+      const frame = [...gallery.querySelectorAll(".slide-card iframe")].find(f => f.contentWindow === event.source);
+      if (frame) syncDeck(frame.closest(".slide-card"));
+      return;
+    }
     // Sandboxed documents have an opaque origin. Only accept sizing/close
     // messages from the exact active window, never HTML or navigation commands.
     if (!active || event.source !== active.querySelector("iframe").contentWindow) return;
+    if (event.data?.type === "deck-wide" && active.classList.contains("slide-card")) {
+      wideMode(event.data.wide === true);
+      return;
+    }
     if (event.data?.type === "gallery-close") collapse();
     if (event.data?.type === "gallery-height" && Number.isFinite(event.data.height)) {
       active.style.setProperty("--tool-height", Math.min(2400, Math.max(280, event.data.height)) + "px");
@@ -142,10 +193,16 @@ export function connectTools(gallery, toolbar, setToolbarVisible) {
       if (resize) resize.observe(stage);
       else stage.style.setProperty("--preview-scale", stage.clientWidth / 1280);
       const card = stage.closest(".tool-card");
-      if (initialTool && stage.querySelector("iframe").getAttribute("src") === "tools/" + initialTool + "/") {
+      const path = stage.querySelector("iframe").getAttribute("src");
+      const key = path === photoPath ? "photos." + card.dataset.materialId : path.split("/")[1];
+      if (card === active) syncDeck(card);
+      if ((initialTool && path === "tools/" + initialTool + "/") ||
+          (initialSlide && card.classList.contains("slide-card") && key === initialSlide)) {
+        initialSlide = null;
         initialTool = null;
         const url = new URL(location.href);
         url.searchParams.delete("tool");
+        url.searchParams.delete("slide");
         history.replaceState({}, "", url);
         expand(card);
       }

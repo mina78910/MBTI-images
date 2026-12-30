@@ -89,3 +89,24 @@ The viewer accepts those messages only from the active iframe. Opening
 Run `node tests/gallery-tools.mjs` (Node 22.12 or later) for offline checks.
 The browser test above also covers the mixed list, a reverse lookup, the
 return to the grid, image-only mode and an app record in the legacy response.
+
+## Slide decks
+
+The light-blue 「スライドを見る」 cards use the same sandbox and registration
+as tools. The built-in eight-page deck is available at `?slide=horney` in
+the gallery and at `slide-decks/horney/` on its own. Edit its HTML and CSS
+in this repository. For a new HTML deck, copy that directory to a new slug,
+keep the shared viewer scripts and styles, and replace the contents of
+`.deck` with one `section.slide` per page. After deploying, choose
+「スライドを追加」 → 「公開済みのHTML」 and enter `slide-decks/<slug>/`.
+
+To group gallery images, use 「スライドを追加」 → 「画像集から選択」, choose
+at least two images and set their order. This stores the ordered image IDs
+in `slideIds` and uses the reserved URL `slide-decks/photos/`. The share
+link is `?slide=photos.<document-id>`. Removing a deck keeps its source
+images. Replacing an image updates its slides, and removing an image leaves
+a placeholder until the deck is edited.
+
+With the same local server and Chromium setup, run `node tests/decks.cjs`
+to check navigation, swiping, fullscreen, card updates, and the image picker
+using in-memory Firebase data.

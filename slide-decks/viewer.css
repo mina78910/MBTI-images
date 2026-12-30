@@ -1,0 +1,100 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  background: #e7f1ff;
+  color: #172e4f;
+  font-family: Meiryo, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.reader {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-rows: minmax(0,1fr) auto;
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.paper { position: relative; overflow: hidden; }
+.deck {
+  transform-origin: top left;
+  background: white;
+  width: 1280px;
+  height: 720px;
+  position: absolute;
+}
+.deck > .slide {
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  overflow: hidden;
+}
+.slide[hidden], .reader nav[hidden] { display: none !important; }
+.deck[data-photos] .slide { display: grid; place-items: center; font-size: 40px; }
+.deck[data-photos] img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.reader nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 58px;
+  gap: clamp(4px, 1.2vw, 16px);
+  padding: 6px;
+  background: #e7f1ff;
+}
+.reader button, #page-count {
+  display: grid;
+  place-items: center;
+  font: bold 15px/1 Meiryo, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #164a91;
+  min-width: 44px;
+  white-space: nowrap;
+}
+.reader button {
+  cursor: pointer;
+  border: 1px solid #c6dcfa;
+  border-radius: 12px;
+  background: #fff;
+  height: 44px;
+  padding: 0 14px;
+  touch-action: manipulation;
+}
+.reader button:focus-visible { outline: 3px solid #ec9e28; }
+.reader button:hover { background: #f6faff; }
+.reader button:disabled { opacity: .45; cursor: default; }
+#prev, #next { background: #1b57b6; color: #fff; border: none; font-size: 24px; min-width: 60px; }
+#page-count { min-width: 68px; }
+.reader.zoomed .screen { overflow: auto; touch-action: auto; overscroll-behavior: contain; }
+
+body.wide, body.wide nav { background: #132641; }
+body.wide #page-count { color: white; }
+/* Use the long edge of a phone even when the device rotation lock is on. */
+@media (orientation: portrait) {
+  body.wide .reader {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 430px) {
+  .reader button { font-size: 13px; padding: 0 7px; }
+  #prev, #next { min-width: 43px; }
+  #page-count { min-width: 49px; font-size: 13px; }
+}
+@media print {
+  html, body, .reader, .screen { display: block; height: auto; overflow: visible; background: white; }
+  .reader nav { display: none; }
+  .reader .screen .paper { position: static; width: auto !important; height: auto !important; overflow: visible; }
+  .reader .screen .deck { transform: none !important; position: static; height: auto; }
+  .deck .slide[hidden] { display: block !important; }
+  .slide { break-after: page; print-color-adjust: exact; }
+  @page { size: 1280px 720px; margin: 0; }
+}

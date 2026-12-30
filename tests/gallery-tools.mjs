@@ -1,7 +1,7 @@
 // Run offline with Node 22+ from the repository root.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { firstTool, galleryEntries, toolPath, toolMarkup } from "../gallery-tools.js";
+import { firstTool, firstSlide, slidePath, galleryEntries, toolPath, toolMarkup } from "../gallery-tools.js";
 
 const hosts = ["https://mbti-images.vercel.app/", "https://mina78910.github.io/MBTI-images/"];
 for (const base of hosts) {
@@ -15,16 +15,25 @@ for (const base of hosts) {
   }
   const image = Object.freeze({ id: "old-image", tags: ["既存"], sortOrder: 17, imageUrl: "old.png" });
   const shipped = galleryEntries([image]);
-  assert.equal(shipped.needsRegistration, true);
+  assert.deepEqual(shipped.pending, [firstTool, firstSlide]);
   assert.equal(shipped.entries[0], image);
   assert.equal(shipped.entries[1].id, firstTool.id);
   const edited = { ...firstTool, tags: ["変更済み"], sortOrder: 7 };
-  assert.deepEqual(galleryEntries([image, edited]), { entries: [image, edited], needsRegistration: false });
+  assert.deepEqual(galleryEntries([image, edited, firstSlide]), { entries: [image, edited, firstSlide], pending: [] });
   const otherId = { ...firstTool, id: "manual-id", appUrl: base + "tools/enneagram/" };
-  assert.deepEqual(galleryEntries([otherId]).entries, [otherId]);
+  assert.deepEqual(galleryEntries([otherId, firstSlide]).entries, [otherId, firstSlide]);
   const removed = { ...edited, removed: true };
-  assert.deepEqual(galleryEntries([removed, image]), { entries: [image], needsRegistration: false });
-  assert.equal(galleryEntries([{ id: firstTool.id, imageUrl: "x" }]).needsRegistration, false);
+  assert.deepEqual(galleryEntries([removed, image, {...firstSlide, removed:true}]), { entries: [image], pending: [] });
+  assert.deepEqual(galleryEntries([{ id: firstTool.id, imageUrl: "x" }]).pending, [firstSlide]);
+  assert.equal(slidePath(base + "slide-decks/horney/index.html"), firstSlide.appUrl);
+  assert.equal(slidePath(firstTool.appUrl), "");
+  assert.equal(toolPath(firstSlide.appUrl), "");
+  for (const invalid of ["javascript:bad", "slide-decks/../", "slide-decks/%22/", "slide-decks/test/?x=1", "https://example.org/slide-decks/horney/"]) {
+    assert.equal(slidePath(invalid), "");
+  }
+  assert.match(toolMarkup(firstSlide, String), /sandbox="allow-scripts" allowfullscreen/);
+  const manual = {...firstSlide, id: "another", appUrl: base + "slide-decks/horney/"};
+  assert.deepEqual(galleryEntries([manual]).pending, [firstTool]);
   assert.match(toolMarkup(edited, String), /sandbox="allow-scripts"/);
   assert.doesNotMatch(toolMarkup({ ...edited, appUrl: "https://example.org/" }, String), /iframe/);
 }

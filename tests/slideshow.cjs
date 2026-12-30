@@ -79,8 +79,8 @@ async function checkImageOnlyView(page, term, count) {
    await route.fulfill({contentType:'application/javascript',body});
   });
   await page.goto('http://127.0.0.1:8000'); await page.waitForFunction(()=>document.querySelectorAll('#gallery img').length===40);
-  assert.equal(await page.locator('#gallery .viewer-card').count(),41);
-  assert.equal(await page.locator('#gallery .tool-card').count(),1);
+  assert.equal(await page.locator('#gallery .viewer-card').count(),42);
+  assert.equal(await page.locator('#gallery .tool-card').count(),2);
   assert(await page.locator('#addTool').isHidden());
   await page.locator('#imageOnlyToggle').check();
   assert.equal(await page.locator('#gallery img').count(),40);
@@ -88,7 +88,7 @@ async function checkImageOnlyView(page, term, count) {
   await page.locator('#imageOnlyToggle').uncheck();
   await page.locator('#searchInput').fill('エニアグラム');
   await page.locator('#searchInput').press('Tab');
-  await page.locator('.tool-start').click();
+  await page.locator('.tool-card:not(.slide-card) .tool-start').click();
   const tool = page.frameLocator('.tool-open iframe');
   assert.equal(await tool.locator('input, textarea').count(),0);
   const quadrants = await tool.locator('#keys .family').evaluateAll(groups => groups.map(group => ({
@@ -157,7 +157,7 @@ async function checkImageOnlyView(page, term, count) {
   await tool.locator('#reset').click();
   assert.equal(await levels.count(),0);
   assert.equal(await triads.count(),12);
-  await page.locator('.tool-close').click();
+  await page.locator('.tool-open .tool-close').click();
   assert.equal(await page.locator('#sizeRange').inputValue(),'240');
   assert(await page.locator('#toolbar').isVisible());
   // Filtered dataset, including exclusion, remains the only rendered slideshow content.

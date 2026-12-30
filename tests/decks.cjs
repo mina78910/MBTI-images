@@ -1,0 +1,156 @@
+// Run node tests/decks.cjs with the repository served on localhost:8000.
+// Only local files and in-memory Firebase doubles are reachable in this test.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const base = "http://127.0.0.1:8000/";
+const html = readFileSync(path.join(__dirname, "../index.html"), "utf8");
+
+async function gallery(browser, mobile, admin = false) {
+  const page = await browser.newPage({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+    isMobile: mobile, hasTouch: mobile
+  });
+  page.setDefaultTimeout(4500);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (url.startsWith(base)) return route.continue();
+    if (!url.startsWith("https://www.gstatic.com/firebasejs/")) return route.abort();
+    const names = html.split("\n").find(line => line.includes(url)).match(/\{([^}]+)\}/)[1];
+    const uid = admin ? html.match(/const ADMIN_UID = "([^"]+)"/)[1] : null;
+    const methods = {
+      GoogleAuthProvider: "class GoogleAuthProvider {}",
+      onAuthStateChanged: `function onAuthStateChanged(_, cb) { cb(${JSON.stringify(uid ? {uid} : null)}); }`,
+      onSnapshot: `function onSnapshot(_, cb) {
+        window.data = Object.fromEntries(["blue", "orange", "green"].map(id =>
+          [id, {title: id, imageUrl: location.origin + "/slide-decks/horney/" + id + ".webp"}]));
+        window.refresh = () => cb({docs: Object.entries(window.data).map(([id, record]) =>
+          ({id, data: () => record}))});
+        window.refresh();
+      }`,
+      doc: "function doc(_, collection, id) { return {id}; }",
+      runTransaction: `async function runTransaction(_, body) {
+        await body({get: async ref => ({exists: () => !!window.data[ref.id]}),
+          set: (ref, value) => {window.data[ref.id] = value;}});
+        window.refresh();
+      }`,
+      addDoc: `async function addDoc(_, value) {
+        window.data.created = value; window.refresh(); return {id:"created"};
+      }`,
+      updateDoc: `async function updateDoc({id}, value) {
+        Object.assign(window.data[id], value); window.refresh();
+      }`
+    };
+    const body = names.split(",").map(s => s.trim())
+      .map(n => "export " + (methods[n] || `function ${n}() {return {};}`)).join("\n");
+    return route.fulfill({contentType: "application/javascript", body});
+  });
+  await page.goto(base);
+  await page.locator(".slide-card").first().waitFor();
+  return {page, errors};
+}
+
+async function checkNumber(frame, number, size = 8) {
+  await frame.locator("#page-count").filter({hasText: new RegExp(`^${number} *\/ *${size}$`)}).waitFor();
+  assert.equal(await frame.locator(".slide:visible").count(), 1);
+  assert(await frame.locator(".slide").nth(number - 1).isVisible());
+}
+
+async function swipe(page, frame) {
+  const session = await page.context().newCDPSession(page);
+  const {x, y, width, height} = await frame.locator(".slide:visible").boundingBox();
+  for (const ratio of [0.8, 0.6, 0.4, 0.2, 0]) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: ratio === 0.8 ? "touchStart" : ratio ? "touchMove" : "touchEnd",
+      touchPoints: ratio ? [{x: x + width * ratio, y: y + height / 2}] : []
+    });
+  }
+  await session.detach();
+}
+
+async function checkReader(browser, mobile) {
+  const {page, errors} = await gallery(browser, mobile);
+  assert.equal(await page.locator(".tool-card:not(.slide-card)").count(), 1);
+  assert.equal(await page.locator(".slide-card").count(), 1);
+  assert(await page.locator("#addSlide").isHidden());
+  await page.locator("#searchInput").fill("スライド");
+  await page.locator("#searchInput").press("Tab");
+  assert.equal(await page.locator("#gallery .viewer-card").count(), 1);
+  await page.locator(".slide-card .tool-start").click();
+  const reader = page.frameLocator(".slide-card.tool-open iframe");
+  await checkNumber(reader, 1);
+  assert.equal(await reader.locator("section.slide").count(), 8);
+  await reader.locator("#next").click();
+  await checkNumber(reader, 2);
+  await page.evaluate(() => window.refresh());
+  await checkNumber(reader, 2);
+  await reader.locator("#prev").click();
+  await checkNumber(reader, 1);
+  await reader.locator("#next").press("ArrowRight");
+  await checkNumber(reader, 2);
+  await page.keyboard.press("ArrowLeft");
+  await checkNumber(reader, 1);
+  if (mobile) {
+    await swipe(page, reader);
+    await checkNumber(reader, 2);
+  }
+  await reader.locator("#fullscreen").click();
+  await reader.locator("body.wide").waitFor();
+  await page.keyboard.press("Escape");
+  await reader.locator("body.wide").waitFor({state:"hidden"});
+  await checkNumber(reader, mobile ? 2 : 1);
+  await page.locator(".slide-card .tool-close").click();
+  assert(await page.locator("#toolbar").isVisible());
+  await page.goto(base + "?slide=horney");
+  await checkNumber(reader, 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS deck navigation, rerender, fullscreen and deep link", mobile ? "touch" : "desktop");
+}
+
+async function checkEditor(browser) {
+  const {page, errors} = await gallery(browser, false, true);
+  await page.locator("#toolbarToggle").click();
+  await page.locator("#addSlide").click();
+  const picker = page.locator("dialog.slide-picker");
+  const save = picker.locator('[type="submit"]');
+  await picker.locator('[name="deckName"]').fill("並び替えのテスト");
+  await picker.getByRole("checkbox", {name:"blue"}).check();
+  await save.click();
+  assert.match(await picker.locator('[role="alert"]').innerText(), /2枚/);
+  await picker.getByRole("checkbox", {name:"orange"}).check();
+  await picker.getByRole("button", {name:"2枚目を前へ"}).click();
+  await save.click();
+  await picker.waitFor({state:"hidden"});
+  assert.deepEqual(await page.evaluate(() => window.data.created.slideIds), ["orange", "blue"]);
+  const card = page.locator('.slide-card[data-material-id="created"]');
+  await card.getByRole("button", {name:"スライドを編集"}).click();
+  await picker.getByRole("checkbox", {name:"green"}).check();
+  await picker.getByRole("button", {name:"1枚目を外す"}).click();
+  await save.click();
+  await picker.waitFor({state:"hidden"});
+  assert.deepEqual(await page.evaluate(() => window.data.created.slideIds), ["blue", "green"]);
+  assert.equal(await page.locator("#gallery .image-button").count(), 3);
+  await card.locator(".tool-start").click();
+  const reader = card.frameLocator("iframe");
+  await checkNumber(reader, 1, 2);
+  await reader.locator("#next").click();
+  await checkNumber(reader, 2, 2);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS add and edit an ordered image deck without changing source images");
+}
+
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium"});
+  try {
+    await checkReader(browser, false);
+    await checkReader(browser, true);
+    await checkEditor(browser);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

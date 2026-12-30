@@ -881,6 +881,7 @@
     }
   </style>
   <link rel="stylesheet" href="gallery-tools.css">
+  <link rel="stylesheet" href="slide-picker.css">
 </head>
 <body>
   <button id="toolbarOpenFixed" class="toolbar-open-fixed" type="button" hidden>開く</button>
@@ -966,6 +967,7 @@
             <span id="uploadLabel">画像を追加</span>
             <input id="imageUpload" type="file" accept="image/*" multiple aria-label="追加する画像を選択" disabled>
           </label>
+          <button id="addSlide" type="button" class="upload-control" hidden>スライドを追加</button>
           <button id="addTool" type="button" class="upload-control" hidden>ツールを追加</button>
         </div>
         <div class="status-area" aria-live="polite">
@@ -1017,7 +1019,8 @@
     import { deleteObject, getDownloadURL, getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-storage.js";
 
     import { bindLogin } from "./gallery-login.js";
-    import { firstTool, galleryEntries, toolPath, toolMarkup, connectTools } from "./gallery-tools.js";
+    import { builtIns, galleryEntries, toolPath, slidePath, photoPath, toolMarkup, connectTools } from "./gallery-tools.js";
+    import { createSlidePicker } from "./slide-picker.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwIdnlDMOsu_dVvyDluC7TI-aa_dK6SFs",
@@ -1086,9 +1089,11 @@
     const editor = document.getElementById("toolEditor");
     const toolForm = document.getElementById("toolForm");
     const toolError = document.getElementById("toolError");
-    const renderCards = connectTools(gallery, toolbar, setToolbarVisible);
-    let needsRegistration = false;
-    let registering = false;
+    const addSlide = document.getElementById("addSlide");
+    const renderCards = connectTools(gallery, toolbar, setToolbarVisible, () => materials);
+    let pendingApps = [];
+    const registering = new Set();
+    const pending = item => pendingApps.some(app => app.id === item.id);
     let editingToolId = null;
 
 
@@ -1124,30 +1129,52 @@
       return Boolean(currentUser && currentUser.uid === ADMIN_UID);
     }
 
-    // Register the built-in card once through the normal administrator session.
-    // Concurrent logins never overwrite a document or restore a removed card.
-    async function registerFirstTool() {
-      if (!needsRegistration || !canUpload() || registering) return;
-      registering = true;
-      const { id, ...metadata } = firstTool;
-      const target = doc(db, "materials", id);
+    // Each built-in is created only once, never undoing an edit or a removal.
+    function registerBuiltIns() {
+      if (!canUpload()) return;
       const ownerId = currentUser.uid;
-      try {
-        await runTransaction(db, async transaction => {
+      for (const {id, ...metadata} of pendingApps) {
+        if (registering.has(id)) continue;
+        registering.add(id);
+        const target = doc(db, "materials", id);
+        runTransaction(db, async transaction => {
           const existing = await transaction.get(target);
           if (!existing.exists()) {
             transaction.set(target, { ...metadata, ownerId, createdAt: serverTimestamp() });
           }
-        });
-      } catch (error) {
-        showFirebaseError("早見図のFirestore登録", error);
-      } finally {
-        registering = false;
+        }).catch(error => showFirebaseError(metadata.title + "のFirestore登録", error))
+          .finally(() => registering.delete(id));
       }
     }
 
+    const slidePicker = createSlidePicker({
+      getMaterials: () => materials, canonicalTagName, slidePath,
+      async save(id, info) {
+        if (!canUpload()) throw new Error("管理者ログインが必要です。");
+        if (info.appUrl !== photoPath && materials.some(item =>
+          item.id !== id && item.type === "app" && slidePath(item.appUrl) === info.appUrl)) {
+          throw new Error("このスライドは登録済みです。一覧から編集できます。");
+        }
+        if (id) {
+          if (!materials.some(item => item.id === id && item.type === "app" && slidePath(item.appUrl))) {
+            throw new Error("このスライドは一覧から外れています。");
+          }
+          await updateDoc(doc(db, "materials", id), { ...info, updatedAt: serverTimestamp() });
+        } else {
+          await addDoc(collection(db, "materials"), {
+            ...info, type: "app", ownerId: currentUser.uid, createdAt: serverTimestamp()
+          });
+        }
+        showSuccessMessage("「" + info.title + "」を保存しました。");
+      }
+    });
+    addSlide.addEventListener("click", () => {
+      if (canUpload()) slidePicker.open();
+    });
+
     function editTool(item) {
       if (!canUpload() || (item && item.type !== "app")) return;
+      if (item && slidePath(item.appUrl)) return slidePicker.open(item);
       editingToolId = item?.id || null;
       document.getElementById("toolHeading").textContent = item ? "ツールを編集" : "ツールを追加";
       toolForm.elements.toolTitle.value = item?.title || "";
@@ -1544,7 +1571,7 @@
       const visibleItems = visibleEntries();
 
       if (!visibleItems.length) {
-        renderCards(`<p class="empty-message">${imageOnly.checked ? "表示できる画像がありません。ツールを含めるには「画像のみ表示」を解除してください。" : queryText || excludeQueryText ? "条件に一致する資料がありません。検索タグや除外タグを変更してください。" : "表示できる資料はまだありません。"}</p>`);
+        renderCards(`<p class="empty-message">${imageOnly.checked ? "表示できる画像がありません。ツールやスライドを含めるには「画像のみ表示」を解除してください。" : queryText || excludeQueryText ? "条件に一致する資料がありません。検索タグや除外タグを変更してください。" : "表示できる資料はまだありません。"}</p>`);
         saveOrderButton.disabled = true;
         return;
       }
@@ -1552,12 +1579,13 @@
       renderCards(visibleItems.map(({ item, materialIndex }, visibleIndex) => {
         const title = escapeHtml(item.title || item.originalFileName || "無題の画像");
         const isTool = item.type === "app";
+        const isSlide = isTool && slidePath(item.appUrl);
         const media = isTool ? toolMarkup(item, escapeHtml) : `
             <button class="image-button" type="button" data-index="${materialIndex}" aria-label="${title}を表示">
               <div class="image-wrap"><img src="${escapeHtml(item.imageUrl)}" alt="${title}"></div>
             </button>`;
         const isLoggedIn = Boolean(currentUser);
-        const canEditTags = canUpload() && !(needsRegistration && item.id === firstTool.id);
+        const canEditTags = canUpload() && !pending(item);
         const tags = itemTags(item).map((value) => {
           const escapedValue = escapeHtml(value);
           if (!canEditTags) return `<span class="tag-chip">${escapedValue}</span>`;
@@ -1567,7 +1595,7 @@
           <div class="card-admin-actions">
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="-1" ${visibleIndex === 0 ? "disabled" : ""}>前へ</button>
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="1" ${visibleIndex === visibleItems.length - 1 ? "disabled" : ""}>後へ</button>
-            ${isTool ? `<button type="button" class="replace-control" data-edit-tool="${materialIndex}" ${editor.showModal ? "" : "hidden"}>ツールを編集</button>` : `
+            ${isTool ? `<button type="button" class="replace-control" data-edit-tool="${materialIndex}" ${editor.showModal ? "" : "hidden"}>${isSlide ? "スライドを編集" : "ツールを編集"}</button>` : `
             <label class="replace-control" for="replace-${escapeHtml(item.id)}" aria-label="${title}を上書き">
               画像を上書き
               <input id="replace-${escapeHtml(item.id)}" class="sr-only replace-input" type="file" accept="image/*" data-replace-index="${materialIndex}">
@@ -1577,7 +1605,7 @@
         ` : "";
 
         return `
-          <article class="viewer-card${isTool ? " tool-card" : ""}" draggable="${canEditTags}" data-material-id="${escapeHtml(item.id)}">
+          <article class="viewer-card${isTool ? " tool-card" : ""}${isSlide ? " slide-card" : ""}" draggable="${canEditTags}" data-material-id="${escapeHtml(item.id)}">
             ${media}
             <div class="card-details">
               <div class="tag-list" aria-label="${title}のタグ">${tags || "<span class=\"upload-note\">タグなし</span>"}</div>
@@ -1594,7 +1622,7 @@
         `;
       }).join(""));
       saveOrderButton.disabled = !canUpload() || !visibleItems.length ||
-        (needsRegistration && visibleItems.some(({ item }) => item.id === firstTool.id));
+        visibleItems.some(({ item }) => pending(item));
     }
 
     function updateAuthUi() {
@@ -1602,6 +1630,9 @@
       imageUpload.disabled = !uploadAllowed;
       addTool.hidden = !canUpload() || !editor.showModal;
       addTool.disabled = !uploadAllowed;
+      addSlide.hidden = addTool.hidden;
+      addSlide.disabled = !uploadAllowed;
+      if (!canUpload() && slidePicker.isOpen()) slidePicker.close();
       if (!canUpload() && editor.open) editor.close();
       uploadControl.hidden = !currentUser;
       uploadNote.hidden = !currentUser;
@@ -1699,18 +1730,22 @@
 
       const title = item.title || item.originalFileName || "この画像";
       if (item.type === "app") {
-        if (!window.confirm(`「${title}」を一覧から外しますか？ツールのファイルは残ります。`)) return;
+        const kind = slidePath(item.appUrl) ? "スライド" : "ツール";
+        const retained = slidePath(item.appUrl) === photoPath ? "元の画像" : kind + "のファイル";
+        if (!window.confirm(`「${title}」を一覧から外しますか？${retained}は残ります。`)) return;
         const target = doc(db, "materials", item.id);
         try {
-          if (item.id === firstTool.id) await updateDoc(target, { removed: true, updatedAt: serverTimestamp() });
+          if (builtIns.some(app => app.id === item.id)) await updateDoc(target, { removed: true, updatedAt: serverTimestamp() });
           else await deleteDoc(target);
           showSuccessMessage(`「${title}」を一覧から外しました。`);
         } catch (error) {
-          showFirebaseError("ツールの登録解除", error);
+          showFirebaseError(kind + "の登録解除", error);
         }
         return;
       }
-      if (!window.confirm(`${title}を削除しますか？この操作は元に戻せません。`)) return;
+      const inUse = materials.filter(app => app.type === "app" && Array.isArray(app.slideIds) && app.slideIds.includes(item.id));
+      const warning = inUse.length ? `この画像は${inUse.length}件のスライドで使われています。削除すると該当ページの画像が表示できなくなります。\n` : "";
+      if (!window.confirm(`${warning}${title}を削除しますか？この操作は元に戻せません。`)) return;
 
       try {
         if (item.storagePath) {
@@ -1886,7 +1921,7 @@
     });
 
     document.addEventListener("paste", async (event) => {
-      if (editor.open) return;
+      if (editor.open || slidePicker.isOpen()) return;
       const clipboardFiles = [...event.clipboardData?.items || []]
         .filter((item) => item.kind === "file")
         .map((item) => item.getAsFile())
@@ -2104,7 +2139,7 @@
       currentUser = user;
       loginAuthChanged(user);
       updateAuthUi();
-      registerFirstTool();
+      registerBuiltIns();
     });
 
     onSnapshot(query(collection(db, "materials")), (snapshot) => {
@@ -2112,8 +2147,8 @@
         ...snapshotDoc.data(), id: snapshotDoc.id
       })));
       materials.splice(0, materials.length, ...catalog.entries);
-      needsRegistration = catalog.needsRegistration;
-      if (!snapshot.metadata?.fromCache) registerFirstTool();
+      pendingApps = catalog.pending;
+      if (!snapshot.metadata?.fromCache) registerBuiltIns();
       if (!hasInitializedSort) {
         sortSelect.value = materials.some((item) => Number.isFinite(item.sortOrder)) ? "custom" : "createdAt";
         hasInitializedSort = true;

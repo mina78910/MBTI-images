@@ -1,0 +1,228 @@
+/* Each page is a 1280 × 720 canvas. Sizing and navigation belong to viewer.js. */
+.slide {
+  --ink: #122746;
+  --rule: #d9e1ed;
+  --muted: #546884;
+  --paper: #f2f5f9;
+  --blue: #1754b5;
+  --accent: var(--blue);
+  background: white;
+  color: #303e52;
+  font: 22px/1.45 Meiryo, "メイリオ", "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+  text-align: left;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  padding: 20px 48px 0;
+}
+.slide *, .slide { box-sizing: border-box; }
+.slide.blue, .slide .blue {
+  --accent: var(--blue);
+  --deep: #205acc;
+  --soft: #e3efff;
+  --pale: #f3f8ff;
+}
+.slide.orange, .slide .orange {
+  --accent: #bd390e;
+  --deep: #cb450d;
+  --soft: #ffebda;
+  --pale: #fff7f1;
+}
+.slide.green, .slide .green {
+  --accent: #006d5e;
+  --deep: #007965;
+  --soft: #dcf5ee;
+  --pale: #f2fbf7;
+}
+.slide h1, .slide h2, .slide p { margin: 0; }
+.slide h1, .slide h2, .slide strong, .slide mark, .slide .lead {
+  color: var(--ink);
+  font-weight: 700;
+}
+.slide h1 { font-size: 41px; line-height: 65px; }
+.slide h1 > span {
+  color: var(--accent);
+  font-size: 38px;
+  display: inline-block;
+  width: 74px;
+  vertical-align: top;
+}
+.slide mark { background: #fff09c; }
+.slide :is(strong, mark):is(.blue, .orange, .green, .accent) { color: var(--accent); }
+.slide footer {
+  position: absolute;
+  left: 35px;
+  bottom: 14px;
+  width: 1210px;
+  line-height: 27px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.slide table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  line-height: 1.28;
+  font-size: 22px;
+}
+.slide :is(th, td) { vertical-align: middle; padding: 0 12px; }
+.slide :is(th, td) + :is(th, td) { border-left: 1px solid white; }
+.slide thead th {
+  color: white;
+  background: #223960;
+  text-align: center;
+}
+.slide tbody th {
+  color: var(--ink);
+  background: var(--paper);
+  text-align: left;
+}
+.slide tbody tr { border-bottom: 1px solid var(--rule); }
+.slide img { object-fit: contain; pointer-events: none; user-select: none; }
+
+/* 01: table of the three patterns. */
+.slide.overview h1 + p { line-height: 48px; }
+.slide.overview .lead { font-size: 29px; line-height: 55px; }
+.slide.overview table { margin-top: 11px; }
+.slide.overview :is(th,td) { padding: 0 5px; text-align: center; }
+.slide.overview thead th {
+  height: 100px;
+  border-top: 1px solid var(--rule);
+  color: var(--accent);
+  font-size: 32px;
+  background: white;
+}
+.slide.overview thead th:first-child { width: 215px; font-size: 22px; color: var(--muted); }
+.slide.overview th span, .slide.recap th span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.slide.overview img { width: 94px; height: 94px; }
+.slide.overview tbody tr { height: 49px; }
+.slide.overview tbody tr:first-child { height: 43px; }
+.slide.overview tbody tr:first-child > * {
+  font-size: 23px;
+  color: white;
+  font-weight: 700;
+  background: var(--deep, #223960);
+}
+.slide.overview tbody tr:nth-child(2) { height: 61px; }
+.slide.overview tbody tr:nth-child(2) td {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--soft);
+}
+.slide.overview tbody tr:nth-child(3) td { font-weight: 700; color: var(--accent); }
+.slide.overview tbody tr:is(:nth-child(3), :nth-child(5)) td { background: var(--pale); }
+.slide.overview .summary { text-align: center; line-height: 78px; }
+
+/* 02–04: the definition, the three types, then a concrete example. */
+.slide.profile > img { position: absolute; top: 15px; right: 53px; width: 213px; height: 213px; }
+.slide.profile .lead { font-size: 30px; line-height: 46px; }
+.slide.profile .explain {
+  height: 67px;
+  line-height: 32px;
+}
+.slide.profile.orange .explain { padding-top: 14px; }
+.slide.profile .voice {
+  margin-left: -12px;
+  line-height: 47px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 26px;
+}
+.slide.profile table { margin-top: 10px; }
+.slide.profile thead th { background: var(--deep); height: 44px; }
+.slide.profile thead th:first-child { width: 246px; }
+.slide.profile thead th:nth-child(2) { width: 463px; }
+.slide.profile tbody th { background: var(--soft); color: var(--accent); padding-left: 27px; }
+.slide.profile tbody td { height: 46px; padding-left: 23px; }
+.slide.profile tbody tr:nth-child(2) td { background: var(--pale); }
+.slide .examples {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 430px 1fr;
+  gap: 25px;
+  font-size: 21px;
+}
+.slide .examples h2 {
+  font-size: 24px;
+  line-height: 44px;
+  background: #fff2c6;
+  padding-left: 16px;
+  margin-bottom: 10px;
+}
+.slide .examples > :first-child h2 { color: var(--accent); background: var(--soft); }
+.slide .examples p { padding-left: 7px; line-height: 37px; }
+.slide .examples > :first-child p { padding: 3px 0 0 4px; line-height: 33px; }
+.slide .examples p + p { margin-top: 19px; }
+
+/* 05: each color follows a column. */
+.slide.scenes .lead { font-size: 27px; line-height: 61px; }
+.slide.scenes table { margin-top: 15px; font-size: 20.5px; }
+.slide.scenes thead th { height: 58px; background: var(--deep, #223960); font-size: 24px; }
+.slide.scenes thead th:first-child { width: 206px; }
+.slide.scenes tbody th { height: 89px; font-size: 21px; }
+.slide.scenes tbody tr:nth-child(odd) td { background: var(--pale); }
+
+/* 06–07: each color follows a row. */
+.slide:is(.origins,.hypothesis) h1 + p { line-height: 65px; font-size: 24px; }
+.slide:is(.origins,.hypothesis) table { margin-top: 14px; }
+.slide:is(.origins,.hypothesis) tbody th {
+  color: white;
+  font-size: 24px;
+  background: var(--deep);
+  text-align: center;
+}
+.slide.origins thead th { height: 52px; }
+.slide.origins thead th:first-child { width: 150px; }
+.slide.origins thead th:nth-child(2) { width: 314px; }
+.slide.origins thead th:nth-child(3) { width: 382px; }
+.slide.origins tbody td { height: 88px; padding-left: 18px; }
+.slide.origins tbody td:nth-child(2) { padding: 0 4px; text-align: center; background: var(--pale); }
+.slide.origins tbody td:last-child { color: var(--accent); font-weight: 700; background: var(--soft); }
+.slide.origins .lead { margin: 22px 0 12px; line-height: 49px; font-size: 24px; }
+.slide.origins .lead + p { font-size: 23px; line-height: 38px; }
+.slide.hypothesis thead th { height: 54px; }
+.slide.hypothesis thead th:first-child { width: 180px; }
+.slide.hypothesis thead th:nth-child(2) { width: 194px; }
+.slide.hypothesis tbody td:nth-child(2) {
+  color: var(--accent);
+  background: var(--soft);
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+}
+.slide.hypothesis tbody td:last-child {
+  height: 63px;
+  padding-left: 28px;
+  font-size: 23px;
+  background: var(--pale);
+}
+.slide.hypothesis table + p { font-size: 23px; line-height: 43px; margin-top: 19px; }
+.slide.hypothesis .caution { color: #b52651; }
+.slide.hypothesis .lead { margin-top: 11px; line-height: 58px; font-size: 26px; }
+
+/* 08: recall the same three portraits and compare the underlying motives. */
+.slide.recap h1 + p { margin: 11px 0 0 -14px; font-size: 26px; line-height: 46px; }
+.slide.recap .lead { font-size: 34px; line-height: 60px; }
+.slide.recap table { margin-top: 20px; }
+.slide.recap thead th { height: 46px; }
+.slide.recap thead th:first-child { width: 246px; }
+.slide.recap thead th:nth-child(2) { width: 466px; }
+.slide.recap tbody th { height: 86px; font-size: 26px; color: var(--accent); background: white; }
+.slide.recap tbody th span { justify-content: flex-start; gap: 19px; }
+.slide.recap tbody img { width: 79px; height: 79px; }
+.slide.recap tbody td:nth-child(2) { padding-left: 27px; font-size: 24px; }
+.slide.recap tbody td:last-child {
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+.slide.recap table + p { margin-top: 11px; line-height: 48px; }
+.slide.recap > p:last-child { margin-top: 14px; font-size: 25px; line-height: 45px; }

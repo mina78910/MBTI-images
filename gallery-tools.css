@@ -108,3 +108,36 @@
   cursor: pointer;
 }
 .tool-close:hover, .tool-close:focus-visible { background: #dfd9ff; }
+
+/* Slides share the tool lifecycle, but occupy one 16:9 page plus controls. */
+.gallery .slide-card { background: #e7f1ff; border-color: #b4d5ff; }
+.slide-card .tool-start span { background: #1856ae; }
+.slide-card .tool-bar a, .slide-card .tool-close { color: #164c98; }
+.slide-card .tool-close { background: #fff; }
+.slide-card.tool-open .tool-stage { background: #e7f1ff; }
+.slide-card.tool-open .tool-frame {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  box-sizing: content-box;
+  max-height: max(220px, calc(100dvh - 156px));
+  padding: 0;
+}
+.slide-card.tool-open .tool-stage { container-type: inline-size; }
+@supports (width: 1cqw) {
+  .slide-card.tool-open .tool-frame { height: calc(56.25cqw + 58px); }
+}
+@media (orientation: portrait) {
+  .landscape-view .slide-card.tool-open .tool-frame { max-height: calc(100vw - 94px); }
+}
+body.gallery-wide { overflow: hidden; }
+.gallery-wide .toolbar-open-fixed, .deck-wide .tool-bar, .deck-wide .card-details { display: none; }
+.gallery .slide-card.deck-wide {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #132641;
+  border: none;
+  border-radius: 0;
+}
+.gallery .deck-wide .tool-stage { margin: 0; border-radius: 0; height: 100%; }
+.gallery .slide-card.deck-wide .tool-frame { height: 100%; max-height: none; }

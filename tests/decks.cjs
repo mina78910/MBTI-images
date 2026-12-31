@@ -73,7 +73,7 @@ async function swipe(page, frame) {
 
 async function checkReader(browser, mobile) {
   const {page, errors} = await gallery(browser, mobile);
-  assert.equal(await page.locator(".tool-card:not(.slide-card)").count(), 1);
+  assert.equal(await page.locator(".tool-card:not(.slide-card)").count(), 2);
   assert.equal(await page.locator(".slide-card").count(), 1);
   assert(await page.locator("#addSlide").isHidden());
   await page.locator("#searchInput").fill("スライド");
@@ -111,8 +111,45 @@ async function checkReader(browser, mobile) {
   console.log("PASS deck navigation, rerender, fullscreen and deep link", mobile ? "touch" : "desktop");
 }
 
+async function checkEnneagram(browser, mobile) {
+  const {page, errors} = await gallery(browser, mobile);
+  const card = page.locator('[data-material-id="tool-enneagram-check"]');
+  const quiz = card.frameLocator("iframe");
+  assert.equal(await card.locator(".tool-bar a").getAttribute("href"), "tools/enneagram-check/");
+  if (mobile) await page.goto(base + "?tool=enneagram-check");
+  else await card.locator(".tool-start").click();
+  await card.locator(".tool-close").waitFor();
+  await quiz.locator("#r1").click();
+  await quiz.locator("#r5").click();
+  const result = quiz.locator(".result-panel");
+  assert.match(await result.innerText(), /タイプ6\s*慎重派/);
+  await quiz.locator(".row1 .detail-open").click();
+  await quiz.locator("#detail-1[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await quiz.locator("#detail-1").waitFor({state:"hidden"});
+  await quiz.locator("#multi").click();
+  await page.evaluate(() => window.refresh());
+  assert.deepEqual((await result.innerText()).split(/\s+/), ["6", "慎重派"]);
+  await quiz.locator("#m0").click();
+  assert.deepEqual(await quiz.locator(".candidate:visible .number").allTextContents(), ["6", "8"]);
+  await quiz.locator("button[type=reset]").click();
+  assert(await quiz.locator("#multi").isChecked());
+  assert.equal(await quiz.locator(".candidate:visible").count(), 9);
+  assert.equal(await quiz.locator(".result:visible").count(), 0);
+  await quiz.locator("#multi").click();
+  assert.equal(await quiz.locator(".result:visible").count(), 1);
+  assert.equal(await quiz.locator(".result.start:visible").count(), 1);
+  await page.keyboard.press("Escape");
+  await page.locator("#toolbar").waitFor();
+  assert.equal(await page.locator(".tool-open").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS Enneagram check, details, multiple selection, rerender, reset and return", mobile ? "mobile" : "desktop");
+}
+
 async function checkEditor(browser) {
   const {page, errors} = await gallery(browser, false, true);
+  assert.equal(await page.evaluate(() => window.data["tool-enneagram-check"].appUrl), "tools/enneagram-check/");
   await page.locator("#toolbarToggle").click();
   await page.locator("#addSlide").click();
   const picker = page.locator("dialog.slide-picker");
@@ -149,6 +186,8 @@ async function checkEditor(browser) {
   try {
     await checkReader(browser, false);
     await checkReader(browser, true);
+    await checkEnneagram(browser, false);
+    await checkEnneagram(browser, true);
     await checkEditor(browser);
   } finally {
     await browser.close();

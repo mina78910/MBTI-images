@@ -147,6 +147,44 @@ async function checkEnneagram(browser, mobile) {
   console.log("PASS Enneagram check, details, multiple selection, rerender, reset and return", mobile ? "mobile" : "desktop");
 }
 
+async function checkImageLoading(browser, mobile) {
+  const {page, errors} = await gallery(browser, mobile);
+  const fetched = new Set();
+  await page.route(base + "mock-photo/*", route => {
+    const id = route.request().url().split("/").pop();
+    fetched.add(id);
+    const height = id === "0" ? 960 : 360;
+    return route.fulfill({contentType: "image/svg+xml",
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="${height}"/>`});
+  });
+  await page.evaluate(() => {
+    window.data = Object.fromEntries(Array.from({length:64}, (_, i) =>
+      [i, {title:"Photo " + i, sortOrder:i+1, tags:["photo","tag" + i], imageUrl:"/mock-photo/" + i}]));
+    window.refresh();
+  });
+  const ready = index => page.waitForFunction(i =>
+    document.querySelectorAll("#gallery img")[i]?.naturalWidth === 640, index);
+  const images = page.locator("#gallery img");
+  await ready(0);
+  assert.equal(await images.count(), 64);
+  assert(!fetched.has("63"));
+  assert(await images.last().getAttribute("data-src"));
+  await page.locator("#imageOnlyToggle").check();
+  await ready(0);
+  assert(await images.first().evaluate(img => Math.abs(img.height / img.width - 1.5) < 0.01));
+  assert(await images.last().evaluate(img => img.height > 0));
+  await images.last().scrollIntoViewIfNeeded();
+  await ready(63);
+  assert(fetched.has("63"));
+  await page.locator("#searchInput").fill("tag32");
+  await ready(0);
+  assert.equal(await images.count(), 1);
+  assert.equal(await images.first().getAttribute("src"), "/mock-photo/32");
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS deferred image transfers, natural ratio, scrolling and filtering", mobile ? "mobile" : "desktop");
+}
+
 async function checkEditor(browser) {
   const {page, errors} = await gallery(browser, false, true);
   assert.equal(await page.evaluate(() => window.data["tool-enneagram-check"].appUrl), "tools/enneagram-check/");
@@ -184,6 +222,8 @@ async function checkEditor(browser) {
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium"});
   try {
+    await checkImageLoading(browser, false);
+    await checkImageLoading(browser, true);
     await checkReader(browser, false);
     await checkReader(browser, true);
     await checkEnneagram(browser, false);

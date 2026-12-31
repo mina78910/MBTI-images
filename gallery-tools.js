@@ -86,6 +86,24 @@ export function connectTools(gallery, toolbar, setToolbarVisible, getMaterials) 
   let initialTool = new URL(location.href).searchParams.get("tool");
   let initialSlide = new URL(location.href).searchParams.get("slide");
 
+  // Keep all cards available to filters and the slideshow. Fetch nearby images once.
+  const images = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting && target.isConnected) loadImage(target);
+    }
+  }, { rootMargin: "480px", scrollMargin: "320px" });
+
+  function loadImage(image) {
+    if (!image.hasAttribute("data-src")) return;
+    images?.unobserve(image);
+    image.src = image.dataset.src;
+    image.removeAttribute("data-src");
+  }
+
+  window.addEventListener("beforeprint", () => {
+    gallery.querySelectorAll(".image-wrap img[data-src]").forEach(loadImage);
+  });
+
   function syncDeck(card) {
     if (!card.classList.contains("slide-card")) return;
     const frame = card.querySelector("iframe");
@@ -178,9 +196,17 @@ export function connectTools(gallery, toolbar, setToolbarVisible, getMaterials) 
   // Moving an iframe through innerHTML would reset the user's current selection.
   return function render(html) {
     resize?.disconnect();
+    images?.disconnect();
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    // The template is inert. Leave src intact on browsers without an observer.
+    if (images) {
+      for (const image of template.content.querySelectorAll(".image-wrap img[src]")) {
+        image.dataset.src = image.getAttribute("src");
+        image.removeAttribute("src");
+      }
+    }
     if (active) {
-      const template = document.createElement("template");
-      template.innerHTML = html;
       const replacement = [...template.content.querySelectorAll(".tool-card")].find(card =>
         card.dataset.materialId === active.dataset.materialId &&
         card.querySelector("iframe")?.getAttribute("src") === active.querySelector("iframe").getAttribute("src"));
@@ -196,10 +222,14 @@ export function connectTools(gallery, toolbar, setToolbarVisible, getMaterials) 
         gallery.append(template.content);
       } else {
         collapse(false);
-        gallery.innerHTML = html;
       }
-    } else {
-      gallery.innerHTML = html;
+    }
+    if (!active) {
+      gallery.textContent = "";
+      gallery.appendChild(template.content);
+    }
+    if (images) {
+      for (const image of gallery.querySelectorAll(".image-wrap img[data-src]")) images.observe(image);
     }
     for (const stage of gallery.querySelectorAll(".tool-stage")) {
       if (resize) resize.observe(stage);

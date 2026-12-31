@@ -83,9 +83,11 @@ export function toolMarkup(item, escapeHtml) {
   const title = escapeHtml(item.title || (slide ? "スライド" : "ツール"));
   const action = slide ? "スライドを見る" : "操作する";
   const href = slide === photoPath ? "?slide=" + encodeURIComponent("photos." + item.id) : path;
+  // Refresh only the embedded document. Shared links and saved URLs stay canonical.
+  const frameSrc = path === enneagramAtlas.appUrl ? path + "?v=b2c4637907" : path;
   return `
     <div class="tool-stage">
-      <iframe class="tool-frame" src="${path}" title="${title}" sandbox="allow-scripts" ${slide ? "allowfullscreen" : ""}
+      <iframe class="tool-frame" src="${frameSrc}" title="${title}" sandbox="allow-scripts" ${slide ? "allowfullscreen" : ""}
         loading="lazy" referrerpolicy="no-referrer" inert tabindex="-1"></iframe>
       <button type="button" class="tool-start" aria-label="${title}を${slide ? "見る" : action}"><span>${action}</span></button>
     </div>
@@ -253,7 +255,7 @@ export function connectTools(gallery, toolbar, setToolbarVisible, getMaterials) 
       if (resize) resize.observe(stage);
       else stage.style.setProperty("--preview-scale", stage.clientWidth / 1280);
       const card = stage.closest(".tool-card");
-      const path = stage.querySelector("iframe").getAttribute("src");
+      const path = stage.querySelector("iframe").getAttribute("src").split("?")[0];
       const key = path === photoPath ? "photos." + card.dataset.materialId : path.split("/")[1];
       if (card === active) syncDeck(card);
       if ((initialTool && path === "tools/" + initialTool + "/") ||

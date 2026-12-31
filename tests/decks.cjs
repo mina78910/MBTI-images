@@ -23,7 +23,7 @@ async function gallery(browser, mobile, admin = false) {
     const uid = admin ? html.match(/const ADMIN_UID = "([^"]+)"/)[1] : null;
     const methods = {
       GoogleAuthProvider: "class GoogleAuthProvider {}",
-      onAuthStateChanged: `function onAuthStateChanged(_, cb) { cb(${JSON.stringify(uid ? {uid} : null)}); }`,
+      onAuthStateChanged: `function onAuthStateChanged(_, cb) { window.changeUser = cb; cb(${JSON.stringify(uid ? {uid} : null)}); }`,
       onSnapshot: `function onSnapshot(_, cb) {
         window.data = Object.fromEntries(["blue", "orange", "green"].map(id =>
           [id, {title: id, imageUrl: location.origin + "/slide-decks/horney/" + id + ".webp"}]));
@@ -33,7 +33,8 @@ async function gallery(browser, mobile, admin = false) {
       }`,
       doc: "function doc(_, collection, id) { return {id}; }",
       runTransaction: `async function runTransaction(_, body) {
-        await body({get: async ref => ({exists: () => !!window.data[ref.id]}),
+        await body({get: async ref => ({exists: () => !!window.data[ref.id], data: () => window.data[ref.id]}),
+          update: (ref, patch) => { Object.assign(window.data[ref.id], patch); },
           set: (ref, value) => {window.data[ref.id] = value;}});
         window.refresh();
       }`,
@@ -263,6 +264,68 @@ async function checkImageLoading(browser, mobile) {
   console.log("PASS deferred image transfers, natural ratio, scrolling and filtering", mobile ? "mobile" : "desktop");
 }
 
+async function checkOrder(browser, mobile) {
+  const {page, errors} = await gallery(browser, mobile, true);
+  await page.evaluate(() => {
+    for (const [id, n] of [["blue", 12], ["green", 9], ["orange", 25]]) {
+      Object.assign(window.data[id], { sortOrder: n, tags: [id === "green" ? "hidden" : "keep"] });
+    }
+    window.refresh();
+  });
+  const edit = id => page.locator(`[data-material-id="${id}"] [data-edit-order]`);
+  const input = page.locator("#orderInput");
+  const save = page.locator("#orderSave");
+  const dialog = page.locator("#orderEditor");
+  const numbers = () => page.evaluate(() => ["blue", "green", "orange"].map(id => window.data[id].sortOrder));
+  await page.locator("#searchInput").fill("keep");
+  await page.locator("#searchInput").press("Tab");
+  await edit("orange").click();
+  assert.equal(await input.inputValue(), "25");
+  for (const invalid of ["", "0", "00", "-1", "01", "3.2", "1e2", " 12", "a12", "１２", "1000", "12345"]) {
+    await input.fill(invalid);
+    assert(await save.isDisabled(), invalid);
+    await input.press("Enter");
+    assert(await dialog.isVisible());
+  }
+  await input.fill("9");
+  assert.match(await page.locator("#orderNotice").innerText(), /同じ番号/);
+  await input.press("Escape");
+  assert.deepEqual(await numbers(), [12, 9, 25]);
+  await edit("orange").click();
+  await input.fill("1");
+  // A fresh snapshot can change array indices while the dialog is open.
+  await page.evaluate(() => {
+    window.data = Object.fromEntries(Object.entries(window.data).reverse());
+    window.refresh();
+  });
+  await save.click();
+  await dialog.waitFor({state: "hidden"});
+  assert.deepEqual(await numbers(), [12, 9, 1]);
+  assert.equal(await page.locator("#searchInput").inputValue(), "keep");
+  assert.equal(await page.locator("#gallery .viewer-card").first().getAttribute("data-material-id"), "orange");
+  await edit("blue").click();
+  await input.fill("13");
+  await page.evaluate(() => { window.data.blue.sortOrder = 11; window.refresh(); });
+  await save.click();
+  await page.locator("#orderError").waitFor();
+  assert.deepEqual(await numbers(), [11, 9, 1]);
+  await page.locator("#orderCancel").click();
+  await page.locator("#searchInput").fill("");
+  await page.locator("#searchInput").press("Tab");
+  await edit("tool-enneagram-atlas").click();
+  await input.fill("999");
+  await input.press("Enter");
+  await dialog.waitFor({state: "hidden"});
+  assert.equal(await page.evaluate(() => window.data["tool-enneagram-atlas"].sortOrder), 999);
+  await edit("blue").click();
+  await page.evaluate(() => window.changeUser({uid:"visitor"}));
+  await dialog.waitFor({state: "hidden"});
+  assert.equal(await page.locator("[data-edit-order]").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS single-record ordering, validation, filters, conflicts and permissions", mobile ? "mobile" : "desktop");
+}
+
 async function checkEditor(browser) {
   const {page, errors} = await gallery(browser, false, true);
   assert.equal(await page.evaluate(() => window.data["tool-enneagram-check"].appUrl), "tools/enneagram-check/");
@@ -309,6 +372,8 @@ async function checkEditor(browser) {
     await checkEnneagram(browser, true);
     await checkAtlas(browser, false);
     await checkAtlas(browser, true);
+    await checkOrder(browser, false);
+    await checkOrder(browser, true);
     await checkEditor(browser);
   } finally {
     await browser.close();

@@ -15,7 +15,19 @@ export const firstSlide = Object.freeze({
   tags: ["スライド", "エニアグラム", "ホーナイ", "追従", "主張", "遊離", "MBTI"],
   appUrl: "slide-decks/horney/"
 });
-export const builtIns = [firstTool, firstSlide];
+export const enneagramCheck = Object.freeze({
+  id: "tool-enneagram-check",
+  type: "app",
+  title: "エニアグラム簡易判定",
+  tags: ["エニアグラム", "ツール", "簡易判定", "ホーナイ", "ハーモニック", "MBTI"],
+  appUrl: "tools/enneagram-check/"
+});
+export const builtIns = [firstTool, firstSlide, enneagramCheck];
+const publishedAt = {
+  [firstTool.id]: "2026-12-29T10:45:00Z",
+  [firstSlide.id]: "2026-12-30T07:30:00Z",
+  [enneagramCheck.id]: "2026-12-31T00:30:00Z"
+};
 export const photoPath = "slide-decks/photos/";
 
 export const toolPath = (input, base) => localPath("tools/", input, base);
@@ -40,7 +52,7 @@ export function galleryEntries(records) {
     (item.type === "app" && (toolPath(item.appUrl) || slidePath(item.appUrl)) === entry.appUrl)));
   const entries = records.filter(item => item.type !== "app" || !item.removed);
   for (const item of pending) {
-    const date = item.id === firstTool.id ? "2026-12-29T10:45:00Z" : "2026-12-30T07:30:00Z";
+    const date = publishedAt[item.id];
     entries.push({ ...item, createdAt: { seconds: Date.parse(date) / 1000 } });
   }
   return { entries, pending };

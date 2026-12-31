@@ -1,0 +1,871 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f6f7fc"><meta name="viewport" content="width=device-width,initial-scale=1"><title>エニアグラム｜2つの視点でタイプを絞る</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans",Meiryo,sans-serif;color:#202742;background:#f6f7fc;-webkit-text-size-adjust:100%;text-size-adjust:100%;--corner:20px;--edge:16px;--tag:88px}
+body,h1,h2,p{margin:0}
+html,body,.enneagram-page{color-scheme:light;color-scheme:only light;background-color:#f6f7fc;color:#202742}
+.enneagram-page{width:100%;min-height:100vh;min-height:100dvh;isolation:isolate}
+.enneagram-page main,.enneagram-page form,.enneagram-page header,.enneagram-page aside,.enneagram-page footer,.enneagram-page svg{background-color:#f6f7fc}
+.enneagram-page h1{color:#202742}
+.enneagram-page footer{color:#424e68}
+main{width:min(1110px,95%);margin:auto;padding-bottom:env(safe-area-inset-bottom)}
+header,h1,h2,button{display:flex;align-items:center}
+header{justify-content:space-between;padding:clamp(12px,2.7vh,24px) 0;gap:6px}
+h1{font-size:23px;gap:12px;line-height:1.4}
+i{display:block;width:1.36em;height:1.36em;flex:none;background:conic-gradient(from -20deg,#af96eb,#f69abe,#75d0ff,#83aafa,#6ee0da,#aace6e,#ffda62,#ffac57,#f18682);border-radius:50%;-webkit-mask:radial-gradient(transparent 29%,black 31%);mask:radial-gradient(transparent 29%,black 31%)}
+button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #dce1ef;border-radius:12px;padding:8px 14px;gap:6px;white-space:nowrap;font-size:14px;font-weight:650;min-height:40px}
+button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+article{display:grid;grid-template-columns:minmax(0,1.21fr) minmax(0,1fr);gap:24px;align-items:center}
+section,.result-panel{background:white;border:1px solid #e3e6f0;box-shadow:0 8px 32px #24274908;padding:var(--edge);border-radius:var(--corner)}
+section+section{margin-top:16px}
+h2{font-size:18px;gap:9px;margin-bottom:12px;line-height:1.4}
+h2 span{font-size:13px;color:#6050ac;background:#efedff;border-radius:8px;padding:5px 8px}
+h2 small{font-size:12px;font-weight:500;color:#626d86}
+h2 .legend{margin-left:auto;font-weight:650;font-size:12px;color:#626d86;width:var(--tag);text-align:center;white-space:nowrap;margin-right:10px}
+label{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) var(--tag);grid-template-areas:"type lead ref" "type note ref";align-items:center;gap:2px 12px;cursor:pointer;background:white;border:1px solid #dce1ef;border-radius:12px;padding:8px 10px;text-align:left;line-height:1.4}
+.option-line+.option-line{margin-top:8px}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+button:focus-visible,label:focus-within:has(:focus-visible){outline:3px solid #6153d1;outline-offset:2px}
+b{grid-area:type;color:var(--c);background:var(--bg);font-size:15px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+em{grid-area:lead;font-style:normal;font-weight:750;font-size:15px}
+.detail{grid-area:note;font-size:13px;color:#60697b;font-weight:400}
+.ref{grid-area:ref;text-align:center;color:#495571;font-size:14px;font-weight:700;border-left:1px solid #dce1ed;white-space:nowrap;line-height:1.8}
+.ref small{font-size:11px;font-weight:400;margin-left:3px}
+input:checked~b{color:white;background:var(--c)}
+label:has(input:checked){border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+input:checked~.ref{color:var(--c)}
+@media(hover:hover){label:hover,button:hover{border-color:var(--c,#6153d1)}}
+aside{text-align:center;min-width:0}
+svg{display:block;width:min(100%,54vh,440px);height:auto;aspect-ratio:624/610;margin:0 auto 12px}
+text{font-weight:750;text-anchor:middle;fill:#202742}
+.result-panel{display:block;padding:14px 10px;min-height:112px}
+.result-panel div{font-weight:700;font-size:14px;color:#6251a9}
+strong{display:block;font-size:22px;margin:4px 0}
+p,footer{color:#56617a;font-size:14px}
+footer{text-align:center;padding:14px 0;font-size:12px}
+footer span{display:inline-block}
+@media(max-width:1020px),(max-height:690px){
+:root{--edge:11px;--tag:78px;--corner:16px}
+header{padding:10px 0}h1{font-size:20px}article{gap:14px}
+h2{font-size:16px;gap:6px;margin-bottom:8px}h2 small{font-size:11px}h2 .legend{font-size:11px;margin-right:7px}
+label{column-gap:7px;padding:6px 7px}b{font-size:14px;padding:5px 8px}em{font-size:14px}.detail{font-size:12px}.ref{font-size:13px}
+.option-line+.option-line{margin-top:6px}section+section{margin-top:10px}footer{padding:8px 0}
+.result-panel{padding:10px;min-height:0}strong{font-size:19px}
+}
+@media(max-width:840px){
+:root{--edge:9px;--tag:76px}
+h1{font-size:clamp(14px,4.05vw,19px);gap:6px}
+button{font-size:12px;padding:6px 9px;min-height:36px}
+section+section{margin-top:9px}
+h2{font-size:15px;gap:6px;margin-bottom:7px}
+h2 span{font-size:12px;padding:3px 6px}
+label{grid-template-areas:"type lead ref" "note note ref";min-height:50px;padding:5px 7px;line-height:1.35}
+b{font-size:13px;padding:2px 5px;border-radius:5px}
+.detail{padding-left:2px}.ref{line-height:2.1}
+.option-line+.option-line{margin-top:5px}
+.result-panel div{font-size:12px}strong{font-size:16px;margin:5px auto}p{font-size:13px;text-wrap:pretty}
+footer{font-size:11px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:554px){
+main{max-width:550px}
+article{display:block}
+aside{display:grid;grid-template-columns:50% 1fr;gap:6px;align-items:center;margin-top:10px}
+svg{width:min(100%,245px);margin:auto}
+.result-panel{padding:12px 5px;border-radius:14px}
+svg .wheel text:nth-of-type(1){font-size:49px}
+svg .wheel text:nth-of-type(3){font-size:35px;transform:translateY(5px)}
+.center text:first-child{font-size:38px}.center text:last-child{font-size:78px}
+}
+@media(max-width:385px),(max-width:760px) and (max-height:741px){
+:root{--edge:6px;--tag:68px}
+header{padding:6px 0}h2{font-size:14px;margin-bottom:5px}
+h2 .legend,h2 small,.ref small{font-size:10px}
+label{padding:4px 6px;gap:1px 6px;min-height:46px}
+b,.ref{font-size:12px}em{font-size:13px}.detail{font-size:11.5px}
+.option-line+.option-line{margin-top:4px}section+section{margin-top:7px}
+aside{margin-top:6px}footer{padding:5px 0}
+}
+@media(max-width:355px){
+:root{--tag:64px;--edge:5px}
+main{width:97%}h1{font-size:13px}button{font-size:11px;padding:4px 6px;min-height:32px}
+h2{font-size:13px;gap:4px}h2 .legend{margin-right:4px}
+label{column-gap:4px;padding:3px 4px;min-height:44px}
+.detail{font-size:11px}em{font-size:12.5px}b{padding:2px 4px}
+.ref small{margin-left:1px}aside{gap:3px;grid-template-columns:46% 1fr}
+.result-panel{padding:7px 3px}strong{font-size:15px}p{font-size:12px}footer{font-size:10px}
+}
+@media(min-width:555px) and (max-width:840px) and (orientation:landscape){
+main{width:97%}article{grid-template-columns:minmax(330px,1.4fr) minmax(0,1fr);gap:10px}header{padding:5px 0}
+aside{position:sticky;top:6px;align-self:start}
+svg{width:clamp(180px,60vh,100%);max-width:100%;margin-bottom:6px}
+.result-panel{padding:8px 4px}p{font-size:12px}
+}
+@media (max-width:380px) and (max-height:650px){
+footer span:first-child{display:none}
+footer{padding:2px 0}
+header{padding:3px 0}
+aside{margin-top:3px}
+section+section{margin-top:4px}
+}
+@media (min-width:555px) and (max-width:940px) and (max-height:440px){
+:root{--edge:5px;--tag:70px}
+header{padding:3px 0}button{min-height:31px;padding:4px 8px;font-size:12px}h1{font-size:16px}
+section+section{margin-top:5px}
+label{grid-template-areas:"type lead ref" "note note ref";gap:0 5px;padding:2px 5px;min-height:40px;line-height:1.26}
+.option-line+.option-line{margin-top:3px}
+h2{font-size:14px;gap:4px;margin-bottom:4px}h2 span{padding:1px 5px;font-size:12px}
+h2 small,h2 .legend{font-size:10px}
+b{font-size:12px;padding:1px 4px;border-radius:5px}em,.ref{font-size:13px}.detail{font-size:11px}
+aside{align-self:start;position:sticky;top:5px}
+svg{width:min(100%,58vh);margin-bottom:6px}
+footer{padding:4px 0}.result-panel{padding:6px}.result-panel div,p{font-size:12px}strong{margin:3px 0;font-size:16px}
+}
+@media(min-width:841px){input:checked~b:before{content:"✓ ";font-weight:bold}}
+@media(min-width:555px) and (max-width:650px) and (orientation:landscape){
+article{grid-template-columns:minmax(305px,1.52fr) minmax(0,1fr);gap:7px}
+svg{width:min(100%,54vh)}
+aside{margin-top:0}
+}
+@media(min-width:555px) and (max-height:380px){aside{margin-top:0}header{padding:2px 0}section+section{margin-top:4px}}
+
+.result,.center{display:none}
+.result.start,.center.start{display:block}
+main:not(:has(#multi:checked)):has(.any-choice:checked) .start{display:none}
+main:not(:has(#multi:checked)):has(.last-0:checked) .wheel:not(:is(.n3,.n7,.n8)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.last-1:checked) .wheel:not(:is(.n1,.n2,.n6)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.last-2:checked) .wheel:not(:is(.n4,.n5,.n9)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.last-3:checked) .wheel:not(:is(.n2,.n7,.n9)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.last-4:checked) .wheel:not(:is(.n1,.n3,.n5)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.last-5:checked) .wheel:not(:is(.n4,.n6,.n8)){filter:grayscale(1);opacity:1}
+main:not(:has(#multi:checked)):has(.any-choice:checked) .wheel path{stroke:#f6f7fc}
+main:not(:has(#multi:checked)):has(.last-0:checked) .wheel:not(:is(.n3,.n7,.n8)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-1:checked) .wheel:not(:is(.n1,.n2,.n6)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-2:checked) .wheel:not(:is(.n4,.n5,.n9)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-3:checked) .wheel:not(:is(.n2,.n7,.n9)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-4:checked) .wheel:not(:is(.n1,.n3,.n5)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-5:checked) .wheel:not(:is(.n4,.n6,.n8)) path{fill:#e9ebf0}
+main:not(:has(#multi:checked)):has(.last-0:checked):not(:has(.axis1:checked)) .single0{display:block}
+main:not(:has(#multi:checked)):has(.last-1:checked):not(:has(.axis1:checked)) .single1{display:block}
+main:not(:has(#multi:checked)):has(.last-2:checked):not(:has(.axis1:checked)) .single2{display:block}
+main:not(:has(#multi:checked)):has(.last-3:checked):not(:has(.axis0:checked)) .single3{display:block}
+main:not(:has(#multi:checked)):has(.last-4:checked):not(:has(.axis0:checked)) .single4{display:block}
+main:not(:has(#multi:checked)):has(.last-5:checked):not(:has(.axis0:checked)) .single5{display:block}
+main:not(:has(#multi:checked)):has(.last-0:checked):has(.last-3:checked) .type7{display:block}
+main:not(:has(#multi:checked)):has(.last-0:checked):has(.last-4:checked) .type3{display:block}
+main:not(:has(#multi:checked)):has(.last-0:checked):has(.last-5:checked) .type8{display:block}
+main:not(:has(#multi:checked)):has(.last-1:checked):has(.last-3:checked) .type2{display:block}
+main:not(:has(#multi:checked)):has(.last-1:checked):has(.last-4:checked) .type1{display:block}
+main:not(:has(#multi:checked)):has(.last-1:checked):has(.last-5:checked) .type6{display:block}
+main:not(:has(#multi:checked)):has(.last-2:checked):has(.last-3:checked) .type9{display:block}
+main:not(:has(#multi:checked)):has(.last-2:checked):has(.last-4:checked) .type5{display:block}
+main:not(:has(#multi:checked)):has(.last-2:checked):has(.last-5:checked) .type4{display:block}
+.result{font-weight:400;color:#202742} .result strong{color:#202742}
+
+/* :has() を利用できないブラウザ向け */
+label.picked{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+.wheel.dim{filter:grayscale(1);opacity:1}
+.wheel.dim path{fill:#e9ebf0}
+
+/* Keep the labels opaque on muted sectors. */
+main:not(:has(#multi:checked)):has(.last-0:checked) .wheel:not(:is(.n3,.n7,.n8)) text{fill:#565d69}
+main:not(:has(#multi:checked)):has(.last-1:checked) .wheel:not(:is(.n1,.n2,.n6)) text{fill:#565d69}
+main:not(:has(#multi:checked)):has(.last-2:checked) .wheel:not(:is(.n4,.n5,.n9)) text{fill:#565d69}
+main:not(:has(#multi:checked)):has(.last-3:checked) .wheel:not(:is(.n2,.n7,.n9)) text{fill:#565d69}
+main:not(:has(#multi:checked)):has(.last-4:checked) .wheel:not(:is(.n1,.n3,.n5)) text{fill:#565d69}
+main:not(:has(#multi:checked)):has(.last-5:checked) .wheel:not(:is(.n4,.n6,.n8)) text{fill:#565d69}
+.wheel.dim text{fill:#565d69}
+
+.credit{margin-top:6px;text-align:center;font-size:10.5px;line-height:1.4;color:#60697b;text-wrap:balance;line-break:strict}
+.credit cite{font-style:normal}
+.credit cite span{display:inline-block}
+@media(max-width:1050px){.credit cite span{display:block}}
+@media(max-width:380px) and (max-height:650px){.credit{line-height:1.25}aside svg{max-height:calc(100svh - 477px);min-height:121px;width:auto;max-width:100%}}
+@media(max-width:355px) and (max-height:610px){aside svg{max-height:calc(100svh - 447px)}aside{grid-template-columns:40% 1fr}}
+@media(max-width:840px),(min-width:841px) and (max-height:440px) and (max-width:940px){
+ #q1~.option-line label{grid-template-areas:"type lead ref" "note note note"}
+ #q1~.option-line label .ref{line-height:1.4}
+ .credit{font-size:10px;margin-top:4px}
+}
+@media(max-width:380px),(max-height:680px){
+ .credit{font-size:10px;margin-top:3px}
+}
+@media(max-width:380px) and (max-height:680px){
+ header{padding:3px 0}footer{padding:2px 0}
+ footer span:first-child{display:none}
+ aside{margin-top:3px}
+}
+@media(max-width:355px) and (max-height:610px){
+ .option-line+.option-line{margin-top:3px}h2{margin-bottom:3px}
+ aside{grid-template-columns:44% 1fr}
+}
+/* Keep the help action separate from the radio's hit area. */
+section{--action:54px;--space:6px;container-type:inline-size}
+.option-line{display:grid;grid-template-columns:minmax(0,1fr) var(--action);gap:var(--space);align-items:stretch}
+h2 .legend{margin-right:calc(var(--space) + var(--action) + 10px)}
+.detail-open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-height:0;line-height:1.2;font-size:11px;font-weight:650;background:#f6f8fd;color:#46567c;border:1px solid #dce2ef;border-radius:11px}
+.detail-open svg,.detail-close svg{width:18px;height:18px;aspect-ratio:1;margin:0;pointer-events:none;flex:none}
+.detail-open:active,.detail-open:focus-visible{background:#eae9ff;color:#4536a0}
+@media(hover:hover){.detail-open:hover,.detail-close:hover{background:#efeffe;color:#493aa4;border-color:#a39bdb}}
+@media(max-width:1020px),(max-height:690px){
+ section{--action:44px;--space:5px}
+ h2 .legend{margin-right:calc(var(--space) + var(--action) + 7px)}
+}
+@media(max-width:840px){
+ section{--action:41px;--space:4px}
+ .detail-open{gap:2px;font-size:10.5px}
+ .detail-open svg{width:16px;height:16px}
+}
+@container(max-width:548px){
+ .option-line label{padding:6px 7px;gap:2px 7px;grid-template-areas:"type lead ref" "note note note"}
+ .option-line .ref{line-height:1.3}
+ .option-line b{font-size:14px;padding:2px 6px}
+ .option-line em{font-size:14px}
+ .option-line .detail{font-size:12px}
+}
+@container(max-width:407px){
+ .option-line label{padding:5px 6px;gap:2px 6px}
+ .option-line b{font-size:13px;padding:2px 5px}
+ .option-line em{font-size:14px}
+ .option-line .detail{font-size:12px}
+ .option-line .ref{font-size:12px}
+ .option-line .ref small{font-size:10px}
+ h2{gap:5px;font-size:14px}
+ h2 small,h2 .legend{font-size:10.5px}
+}
+@container(max-width:369px){
+ .option-line label{padding:4px;gap:1px 4px;--tag:65px}
+ .option-line em{font-size:13px}.option-line .detail{font-size:11.5px}
+ .option-line b{padding:2px 4px;font-size:12px}
+ h2{gap:4px;font-size:13.5px}
+ h2 small,h2 .legend{font-size:10px}
+ h2 .legend{width:65px;margin-right:calc(var(--action) + var(--space) + 4px)}
+}
+@container(max-width:320px){
+ .option-line label{padding:3px;--tag:55px;column-gap:3px}
+ .option-line em{font-size:12.5px;letter-spacing:-.02em}
+ .option-line .ref{font-size:11px}
+ .option-line .ref small{font-size:9px;margin-left:1px}
+ .option-line .detail{font-size:11px}
+ .option-line b{padding:2px 3px;font-size:11.5px}
+ h2{font-size:13px;gap:3px}
+ h2 .legend{width:auto;margin-right:calc(var(--action) + var(--space))}
+}
+@media(max-height:440px) and (min-width:555px){
+ .option-line label{padding-block:2px;row-gap:0;min-height:40px}
+ .option-line em{font-size:12.5px}
+ .option-line b{padding-block:1px;font-size:12px}
+ .option-line .detail{font-size:11px}
+}
+@media(min-width:841px) and (max-width:1020px){
+ .option-line b::before{content:none!important}
+}
+/* Type details */
+html:has(.type-dialog[open]){overflow:hidden}
+.type-dialog{position:fixed;inset:0;width:min(610px,calc(100% - 28px));max-width:none;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);padding:0;margin:auto;border:none;border-radius:22px;background:#fff;color:#202742;box-shadow:0 18px 76px #16233f40;overflow:hidden;overscroll-behavior:contain;text-align:left;line-break:strict}
+.type-dialog[open]{display:flex;flex-direction:column}
+.type-dialog::backdrop{background:rgb(17 25 49 / 46%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.dialog-top{padding:20px 25px 14px;display:flex;align-items:center;justify-content:space-between;flex:none;gap:8px;border-bottom:1px solid #e8ebf1}
+.dialog-group{font-size:12px;color:#525f7c;line-height:1.5;font-weight:650}
+.dialog-group span{font-weight:800;color:var(--c);margin-right:7px}
+.type-dialog h2{color:var(--c);font-size:25px;font-weight:800;line-height:1.35;margin:3px 0 0;gap:5px}
+.type-dialog h2 small{font-size:16px;font-weight:650;color:#4f5c75}
+.detail-close{display:grid;place-items:center;background:#f4f6fb;width:42px;height:42px;min-height:0;padding:0;flex:none;border-radius:50%;color:#35425f;border:1px solid #e3e8f2}
+.detail-close svg{width:21px;height:21px}
+.dialog-content{padding:16px 25px 23px;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#cbd2de transparent}
+.dialog-content:focus-visible{outline:2px solid #938dd9;outline-offset:-3px}
+.type-chips{display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none}
+.type-chips li{display:flex;align-items:center;gap:5px;background:var(--chip);color:#202742;border-radius:9px;padding:5px 10px;font-size:14px;line-height:1.55;font-weight:750;white-space:nowrap}
+.type-chips span{font-size:17px;line-height:1}
+.reading{margin-top:17px}
+.reading h3{font-size:15px;font-weight:750;line-height:1.45;display:flex;align-items:center;gap:8px;color:#202742;margin:0 0 5px}
+.reading h3::before{content:"";height:1em;width:4px;background:var(--c);border-radius:2px}
+.reading p{color:#34415a;margin:0;font-size:15px;font-weight:400;line-height:1.8;text-wrap:pretty;overflow-wrap:anywhere}
+.reading p+p{margin-top:6px}
+.reading strong{display:inline;font-size:inherit;color:#bf2838;font-weight:750;margin:0}
+@media(max-width:560px){
+ .type-dialog{width:calc(100% - 20px);border-radius:18px;max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px)}
+ .dialog-top{padding:14px 13px 12px 17px}
+ .dialog-group{font-size:11px}.type-dialog h2{font-size:21px}.type-dialog h2 small{font-size:14px}
+ .dialog-content{padding:13px 17px 19px}
+ .type-chips{gap:6px}
+ .type-chips li{font-size:13px;padding:5px 7px;gap:4px;justify-content:center;flex:1}
+ .type-chips span{font-size:15px}
+ .reading{margin-top:14px}
+ .reading p{font-size:14px;line-height:1.75}
+ .reading h3{font-size:14px}
+}
+@media(max-width:355px){
+ .dialog-content{padding:12px 13px 16px}
+ .type-chips{gap:5px}.type-chips li{padding:4px 3px;font-size:12px}
+ .type-chips span{font-size:14px}
+}
+@media(max-height:500px){
+ .type-dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);width:min(620px,calc(100% - 28px));border-radius:16px}
+ .dialog-top{padding:8px 16px}
+ .dialog-top>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap-reverse}
+ .type-dialog h2{font-size:19px;margin:0;order:-1}.type-dialog h2 small{font-size:14px}
+ .dialog-content{padding:12px 16px 18px}
+ .reading{margin-top:12px}.reading p{font-size:14px}
+}
+@container(max-width:371px){
+ h2 .legend{margin-right:3px;width:auto}
+ h2 small{white-space:nowrap}
+}
+@container(max-width:329px){
+ .option-line label{--tag:55px}
+ .option-line .ref{font-size:10px;letter-spacing:-.02em}.option-line .ref small{font-size:9px}
+ .option-line em{font-size:12px}
+ .option-line .detail{font-size:10.8px}
+}
+.reading p{word-break:auto-phrase;text-wrap:pretty}
+.reading strong{display:inline-block;max-width:100%}
+@media(max-width:460px){.reading p{line-height:1.7}}
+@container(min-width:340px) and (max-width:360px){
+ h2 .legend{margin-right:calc(var(--action) + var(--space) + 4px)}
+}
+
+/* モードスイッチは選択のリセットとは独立 */
+.tool-actions{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.mode-switch{position:relative;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:8px;min-height:40px;line-height:1.25;font-size:14px;font-weight:650;white-space:nowrap;color:#414d67}
+.mode-switch input{z-index:1;touch-action:manipulation}
+.rail{display:block;border-radius:20px;width:43px;height:24px;background:#8590a7;padding:3px;box-shadow:inset 0 0 0 1px #33365a14}
+.rail:after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #30375247}
+#multi:checked+.rail{background:#6554bd}
+#multi:checked+.rail:after{transform:translateX(19px)}
+#multi:checked~span:last-child{color:#4d3d9c}
+#multi:focus-visible+.rail{outline:3px solid #6454be;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.rail{transition:background .14s}.rail:after{transition:transform .14s}}
+@media(max-width:630px){
+ .tool-actions{gap:10px}
+ .mode-switch{font-size:12px;gap:5px;min-height:36px}
+ .rail{width:36px;height:21px}.rail:after{width:15px;height:15px}
+ #multi:checked+.rail:after{transform:translateX(15px)}
+}
+@media(max-width:539px){
+ h1{line-height:1.17;font-size:16px}
+ .subtitle{display:block;font-size:11px;font-weight:550;color:#56617a;margin-top:2px}
+ .title-divider{display:none}
+ .tool-actions{gap:10px}
+}
+@media(max-width:369px){
+ h1{font-size:14px}.subtitle{font-size:10px}
+ .tool-actions{gap:6px}.mode-switch{font-size:11px;gap:4px}
+ .tool-actions button{padding:5px 6px;font-size:11px}
+}
+/* 単一選択と複数選択の表示を切り替える */
+.option-line .many-choice,.multi-result,.multi-center,.multi-center .total{display:none}
+:is(main.is-multi,main:has(#multi:checked)) .one-choice{display:none}
+:is(main.is-multi,main:has(#multi:checked)) .many-choice{display:grid}
+:is(main.is-multi,main:has(#multi:checked)) :is(.center,.result){display:none}
+:is(main.is-multi,main:has(#multi:checked)) .multi-center{display:block}
+:is(main.is-multi,main:has(#multi:checked)) .multi-result{display:flex}
+.multi-result{flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;align-content:center;min-height:80px}
+.candidate{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;padding:5px 9px 5px 5px;background:#f7f8fc;border:1px solid #e6e8f2;border-radius:11px;min-width:98px;font-size:14px;font-weight:650;color:#26304b;white-space:nowrap;line-height:1.35}
+.number{display:inline-grid;place-items:center;background:var(--type-color);color:#182139;border-radius:50%;width:1.7em;height:1.7em;font-size:15px;font-weight:800}
+.multi-center text:first-child{font-size:35px}
+.multi-center .total{font-size:69px}
+.candidate.omit{display:none}
+@media(max-width:1100px){
+ .candidate{min-width:83px;gap:5px;font-size:13px;padding:4px 7px 4px 4px}
+ .number{font-size:13px}.multi-result{gap:5px;min-height:74px}
+}
+@media(max-width:840px){
+ .multi-result{min-height:64px;gap:4px}
+ .candidate{font-size:12px;min-width:72px;gap:4px;padding:3px 5px 3px 3px}
+ .number{font-size:12px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:554px),(max-width:700px) and (orientation:landscape){
+ .multi-center text:first-child{font-size:39px}
+ .multi-center .total{font-size:78px}
+ .multi-result{gap:5px 0;min-height:50px}
+ .candidate{width:33.3333%;min-width:0;flex-direction:column;justify-content:center;font-size:12px;gap:2px;color:#27324c;padding:0;line-height:1.2;border:none;background:none}
+ .number{font-size:13px}
+ main:has(#multi:checked) .result-panel{padding:8px 3px}
+}
+@media(max-width:370px),(max-height:420px){
+ .multi-result{gap:4px 0}.candidate{font-size:11px}.number{font-size:12px}
+}
+@media(max-width:350px){
+ .number{font-size:11.5px}.multi-result{row-gap:3px}
+ main:has(#multi:checked) .result-panel{padding-block:4px}
+}
+@media(min-width:701px) and (max-width:939px) and (max-height:440px){
+ .multi-result{gap:3px}.candidate{min-width:67px;gap:3px;padding:2px 3px}
+}
+.multi-result{max-width:360px;margin:auto}
+@media(min-width:841px) and (max-width:1100px){.multi-result{max-width:310px}}
+@media(min-width:761px) and (max-width:840px){.multi-result{max-width:275px}}
+@media(min-width:761px) and (min-height:501px){.multi-result .candidate{justify-content:flex-start;min-width:30%}}
+@media(max-width:760px) and (orientation:portrait),(max-width:554px){
+ .multi-result .candidate{width:var(--tile-width,33.3333%)}
+}
+@media(min-width:555px) and (max-width:940px) and (max-height:500px){
+ .mode-switch{min-height:30px;font-size:12px;gap:5px}
+ .tool-actions{gap:10px}
+ main:has(#multi:checked) aside>svg{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);min-height:138px}
+ .multi-result{max-width:245px;gap:4px}
+ .multi-result .candidate{width:30%;min-width:0;flex-direction:row;gap:3px;font-size:11px;padding:1px 0;justify-content:center;border:0;background:none}
+ .number{font-size:11px}
+ main:has(#multi:checked) .result-panel{padding:7px 3px}
+}
+@media(max-width:355px){.mode-switch{min-height:32px}}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-0:checked)) .wheel:is(.n3,.n7,.n8){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-0:checked)) .wheel:is(.n3,.n7,.n8) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-0:checked)) .wheel:is(.n3,.n7,.n8) text{fill:#565d69}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-0:checked)) .candidate:is(.n3,.n7,.n8){display:none}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-1:checked)) .wheel:is(.n1,.n2,.n6){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-1:checked)) .wheel:is(.n1,.n2,.n6) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-1:checked)) .wheel:is(.n1,.n2,.n6) text{fill:#565d69}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-1:checked)) .candidate:is(.n1,.n2,.n6){display:none}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-2:checked)) .wheel:is(.n4,.n5,.n9){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-2:checked)) .wheel:is(.n4,.n5,.n9) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-2:checked)) .wheel:is(.n4,.n5,.n9) text{fill:#565d69}
+main:has(#multi:checked):has(.axis0:checked):not(:has(.member-2:checked)) .candidate:is(.n4,.n5,.n9){display:none}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-3:checked)) .wheel:is(.n2,.n7,.n9){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-3:checked)) .wheel:is(.n2,.n7,.n9) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-3:checked)) .wheel:is(.n2,.n7,.n9) text{fill:#565d69}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-3:checked)) .candidate:is(.n2,.n7,.n9){display:none}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-4:checked)) .wheel:is(.n1,.n3,.n5){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-4:checked)) .wheel:is(.n1,.n3,.n5) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-4:checked)) .wheel:is(.n1,.n3,.n5) text{fill:#565d69}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-4:checked)) .candidate:is(.n1,.n3,.n5){display:none}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-5:checked)) .wheel:is(.n4,.n6,.n8){filter:grayscale(1)}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-5:checked)) .wheel:is(.n4,.n6,.n8) path{fill:#e9ebf0}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-5:checked)) .wheel:is(.n4,.n6,.n8) text{fill:#565d69}
+main:has(#multi:checked):has(.axis1:checked):not(:has(.member-5:checked)) .candidate:is(.n4,.n6,.n8){display:none}
+/* Each row and column share one type. An empty axis admits all three groups. */
+main:has(#multi:checked):has(.axis0:checked):not(:is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked))):has(.axis1:checked):not(:is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked))) .total[data-count="1"]{display:block}
+main:has(#multi:checked):has(.axis0:checked):not(:is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked))):is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked)):not(:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="2"]{display:block}
+main:has(#multi:checked):has(.axis0:checked):not(:is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked))):is(:not(:has(.axis1:checked)),:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="3"]{display:block}
+main:has(#multi:checked):is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked)):not(:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):has(.axis1:checked):not(:is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked))) .total[data-count="2"]{display:block}
+main:has(#multi:checked):is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked)):not(:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked)):not(:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="4"]{display:block}
+main:has(#multi:checked):is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked)):not(:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):is(:not(:has(.axis1:checked)),:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="6"]{display:block}
+main:has(#multi:checked):is(:not(:has(.axis0:checked)),:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):has(.axis1:checked):not(:is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked))) .total[data-count="3"]{display:block}
+main:has(#multi:checked):is(:not(:has(.axis0:checked)),:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked)):not(:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="6"]{display:block}
+main:has(#multi:checked):is(:not(:has(.axis0:checked)),:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):is(:not(:has(.axis1:checked)),:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .total[data-count="9"]{display:block}
+main:has(#multi:checked):is(:has(.member-0:checked):has(.member-1:checked),:has(.member-0:checked):has(.member-2:checked),:has(.member-1:checked):has(.member-2:checked)):not(:has(.member-0:checked):has(.member-1:checked):has(.member-2:checked)):is(:has(.member-3:checked):has(.member-4:checked),:has(.member-3:checked):has(.member-5:checked),:has(.member-4:checked):has(.member-5:checked)):not(:has(.member-3:checked):has(.member-4:checked):has(.member-5:checked)) .multi-result{--tile-width:50%;max-width:260px}
+
+/* HTML previews may run without scripts. Both modes read the same native
+   selection. The next choice for each row is a label targeting the new set. */
+.option-line{position:relative}
+.transitions,.transitions label{display:none}
+main:not(.interactive):has(#multi:checked) .transitions{display:block;position:absolute;inset:0 calc(var(--space) + var(--action)) 0 0}
+main:not(.interactive):has(#multi:checked) .many-choice input{display:none}
+.option-line .transitions label{cursor:pointer;position:absolute;inset:0;min-height:0;margin:0;white-space:nowrap;background:transparent;box-shadow:none;padding:0;border:none;touch-action:manipulation}
+main:not(.interactive):has(#multi:checked) .many-choice{pointer-events:none}
+section:not(:has(.axis0:checked)) .transitions .from-clear-0{display:block}
+section:has(#r0:checked) .transitions .from-r0{display:block}
+section:has(#r1:checked) .transitions .from-r1{display:block}
+section:has(#r2:checked) .transitions .from-r2{display:block}
+section:has(#s01:checked) .transitions .from-s01{display:block}
+section:has(#s02:checked) .transitions .from-s02{display:block}
+section:has(#s10:checked) .transitions .from-s10{display:block}
+section:has(#s12:checked) .transitions .from-s12{display:block}
+section:has(#s20:checked) .transitions .from-s20{display:block}
+section:has(#s21:checked) .transitions .from-s21{display:block}
+section:has(#s012:checked) .transitions .from-s012{display:block}
+section:has(#s021:checked) .transitions .from-s021{display:block}
+section:has(#s102:checked) .transitions .from-s102{display:block}
+section:has(#s120:checked) .transitions .from-s120{display:block}
+section:has(#s201:checked) .transitions .from-s201{display:block}
+section:has(#s210:checked) .transitions .from-s210{display:block}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-0:checked) .row0 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-0:checked) .row0 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-0:checked) .row0 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-0:checked) .row0 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-0:checked) .row0 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-0:checked) .row0 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-0:checked) .row0 .many-choice b:before{content:"✓ ";font-weight:bold}}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-1:checked) .row1 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-1:checked) .row1 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-1:checked) .row1 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-1:checked) .row1 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-1:checked) .row1 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-1:checked) .row1 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-1:checked) .row1 .many-choice b:before{content:"✓ ";font-weight:bold}}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-2:checked) .row2 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-2:checked) .row2 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-2:checked) .row2 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-2:checked) .row2 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-2:checked) .row2 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-2:checked) .row2 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-2:checked) .row2 .many-choice b:before{content:"✓ ";font-weight:bold}}
+section:not(:has(.axis1:checked)) .transitions .from-clear-1{display:block}
+section:has(#r3:checked) .transitions .from-r3{display:block}
+section:has(#r4:checked) .transitions .from-r4{display:block}
+section:has(#r5:checked) .transitions .from-r5{display:block}
+section:has(#s34:checked) .transitions .from-s34{display:block}
+section:has(#s35:checked) .transitions .from-s35{display:block}
+section:has(#s43:checked) .transitions .from-s43{display:block}
+section:has(#s45:checked) .transitions .from-s45{display:block}
+section:has(#s53:checked) .transitions .from-s53{display:block}
+section:has(#s54:checked) .transitions .from-s54{display:block}
+section:has(#s345:checked) .transitions .from-s345{display:block}
+section:has(#s354:checked) .transitions .from-s354{display:block}
+section:has(#s435:checked) .transitions .from-s435{display:block}
+section:has(#s453:checked) .transitions .from-s453{display:block}
+section:has(#s534:checked) .transitions .from-s534{display:block}
+section:has(#s543:checked) .transitions .from-s543{display:block}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-3:checked) .row3 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-3:checked) .row3 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-3:checked) .row3 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-3:checked) .row3 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-3:checked) .row3 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-3:checked) .row3 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-3:checked) .row3 .many-choice b:before{content:"✓ ";font-weight:bold}}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-4:checked) .row4 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-4:checked) .row4 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-4:checked) .row4 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-4:checked) .row4 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-4:checked) .row4 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-4:checked) .row4 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-4:checked) .row4 .many-choice b:before{content:"✓ ";font-weight:bold}}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-5:checked) .row5 .one-choice,main:not(.interactive):has(#multi:checked):has(.member-5:checked) .row5 .many-choice{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:var(--bg)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-5:checked) .row5 .one-choice b,main:not(.interactive):has(#multi:checked):has(.member-5:checked) .row5 .many-choice b{color:white;background:var(--c)}
+main:not(.interactive):not(:has(#multi:checked)):has(.last-5:checked) .row5 .one-choice .ref,main:not(.interactive):has(#multi:checked):has(.member-5:checked) .row5 .many-choice .ref{color:var(--c)}
+@media(min-width:841px){main:not(.interactive):has(#multi:checked):has(.member-5:checked) .row5 .many-choice b:before{content:"✓ ";font-weight:bold}}
+
+/* 01 ホーナイグループ */
+.hornevian .dialog-top{padding-block:15px 12px}
+.hornevian .dialog-content{padding-block:15px 17px}
+.hornevian .dialog-group{letter-spacing:.015em}
+.hornevian .axis{font-size:12px;color:#586681;font-weight:600;margin-bottom:3px;line-height:1.5;text-wrap:balance}
+.hornevian .phrase{display:inline-block}
+.hornevian h2 small{font-size:13px;margin-left:5px;font-weight:550}
+.hornevian .motive{font-size:19px;line-height:1.4;margin:0 0 5px;color:var(--c);font-weight:800;text-wrap:balance}
+.hornevian p{font-size:14.5px;color:#354159;line-height:1.62;line-break:strict;text-wrap:pretty;word-break:auto-phrase}
+.hornevian .why{font-size:15.5px;color:#1e2740;font-weight:620}
+.hornevian .extra{margin-top:4px}
+.hornevian strong{display:inline;font-size:inherit;color:#bc2639;font-weight:760;margin:0}
+.hornevian .reading{margin-top:13px}
+.hornevian .reading h3{margin-bottom:6px}
+.hornevian .inner-lines{padding-left:5px}
+.hornevian .inner-lines p{margin:0;line-height:1.65}
+.hornevian .case{display:grid;grid-template-columns:155px minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid #e8eaf2;padding:7px 0}
+.hornevian .case-name{display:flex;align-items:center;gap:8px;color:#202742;font-weight:700;font-size:14px;line-height:1.5}
+.hornevian .num{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--tint);border-radius:50%;font-size:15px;flex:none}
+.hornevian .note-box{border:1px solid #f4d9d9;background:#fff8f7;padding:10px 13px;border-radius:12px;margin-top:7px}
+.hornevian .note-box p+p{margin-top:3px}
+.hornevian .source-line{font-size:10.5px;line-height:1.5;text-align:center;color:#626b7e;margin:12px auto 0;text-wrap:balance}
+.hornevian .source-line span{display:inline-block}
+@media(max-width:560px){
+ .hornevian .dialog-top{padding-block:12px 10px}
+ .hornevian .dialog-content{padding:14px 16px}
+ .hornevian .motive{font-size:17px}
+ .hornevian .why{font-size:14.5px}
+ .hornevian p{font-size:14px;line-height:1.58}
+ .hornevian .case{grid-template-columns:112px 1fr;gap:8px;padding:7px 0}
+ .hornevian .case-name{font-size:13px;gap:5px}
+ .hornevian .num{width:22px;height:22px;font-size:13px}
+ .hornevian .case p{font-size:13.5px;line-height:1.52}
+ .hornevian .note-box{padding:9px 11px}
+ .hornevian .source-line{font-size:10px;margin-top:9px}
+}
+@media(max-width:355px){
+ .hornevian .dialog-group{font-size:10.5px;letter-spacing:0}
+ .hornevian .dialog-content{padding:12px}
+ .hornevian .case{grid-template-columns:98px minmax(0,1fr);gap:7px}
+ .hornevian .case-name{font-size:12px}
+ .hornevian .inner-lines{padding-left:0}
+ .hornevian .motive{font-size:16px}
+}
+@media(max-height:500px){
+ .hornevian .dialog-top{padding-block:6px}
+ .hornevian .dialog-group{font-size:11px}
+ .hornevian .dialog-content{padding-block:12px}
+}
+/* The gallery card leaves under 315px for the tool on small phones. */
+@media(max-width:315px){
+ .embedded h1{font-size:13px}
+ .embedded h1 i{display:none}
+ .embedded section h2{display:grid;grid-template-columns:auto 1fr auto;row-gap:0}
+ .embedded section h2 span{grid-row:1/3}
+ .embedded section h2 .legend{grid-area:1/3/3/4;margin-right:0}
+ .embedded .option-line em{word-break:auto-phrase;text-wrap:balance}
+ .embedded .hornevian .dialog-top{padding-inline:10px;gap:4px}
+}
+</style>
+<body><div class="enneagram-page" style="background-color:#f6f7fc;color:#202742"><main><header><h1><i></i><span>エニアグラム<span class="subtitle"><span class="title-divider">｜</span>2つの視点で絞る</span></span></h1>
+<div class="tool-actions"><div class="mode-switch"><input type="checkbox" id="multi" role="switch" autocomplete="off" aria-label="複数選択"><span aria-hidden="true" class="rail"></span><span>複数選択</span></div><button type="reset" form="quiz">↺ リセット</button></div></header>
+<form id="quiz" autocomplete="off">
+<article><div><section role="group" aria-labelledby="q0"><div class="stored" hidden><input hidden type="radio" name="q0" id="clear-0" autocomplete="off" class=""><input hidden type="radio" name="q0" id="s01" autocomplete="off" class="axis0 any-choice last-1 member-0 member-1"><input hidden type="radio" name="q0" id="s02" autocomplete="off" class="axis0 any-choice last-2 member-0 member-2"><input hidden type="radio" name="q0" id="s10" autocomplete="off" class="axis0 any-choice last-0 member-1 member-0"><input hidden type="radio" name="q0" id="s12" autocomplete="off" class="axis0 any-choice last-2 member-1 member-2"><input hidden type="radio" name="q0" id="s20" autocomplete="off" class="axis0 any-choice last-0 member-2 member-0"><input hidden type="radio" name="q0" id="s21" autocomplete="off" class="axis0 any-choice last-1 member-2 member-1"><input hidden type="radio" name="q0" id="s012" autocomplete="off" class="axis0 any-choice last-2 member-0 member-1 member-2"><input hidden type="radio" name="q0" id="s021" autocomplete="off" class="axis0 any-choice last-1 member-0 member-2 member-1"><input hidden type="radio" name="q0" id="s102" autocomplete="off" class="axis0 any-choice last-2 member-1 member-0 member-2"><input hidden type="radio" name="q0" id="s120" autocomplete="off" class="axis0 any-choice last-0 member-1 member-2 member-0"><input hidden type="radio" name="q0" id="s201" autocomplete="off" class="axis0 any-choice last-1 member-2 member-0 member-1"><input hidden type="radio" name="q0" id="s210" autocomplete="off" class="axis0 any-choice last-0 member-2 member-1 member-0"></div><h2 id="q0"><span>01</span>人と関わるときは？<small>社会的スタイル</small><small class="legend">MBTI（参考）</small></h2>
+<div class="option-line row0"><label class="one-choice" style="--c:#ac430c;--bg:#fff0e5"><input type="radio" name="q0" id="r0" class="axis0 any-choice last-0 member-0" value="主張型" autocomplete="off" aria-label="主張型、自分の望みを前に出す。「こうしたい」と直接働きかける。参考MBTI、ET・EPなど">
+<b>主張型</b><em>自分の望みを前に出す</em><span class="detail">「こうしたい」と直接働きかける</span><span class="ref">ET・EP<small>など</small></span></label>
+<label class="many-choice" style="--c:#ac430c;--bg:#fff0e5"><input type="checkbox" class="axis0 member-0" id="m0" value="主張型" autocomplete="off" aria-label="主張型、自分の望みを前に出す。「こうしたい」と直接働きかける。参考MBTI、ET・EPなど">
+<b>主張型</b><em>自分の望みを前に出す</em><span class="detail">「こうしたい」と直接働きかける</span><span class="ref">ET・EP<small>など</small></span></label><div class="transitions"><label for="r0" class="from-clear-0" aria-label="主張型の選択を切り替える"></label><label for="clear-0" class="from-r0" aria-label="主張型の選択を切り替える"></label><label for="s10" class="from-r1" aria-label="主張型の選択を切り替える"></label><label for="s20" class="from-r2" aria-label="主張型の選択を切り替える"></label><label for="r1" class="from-s01 from-s10" aria-label="主張型の選択を切り替える"></label><label for="r2" class="from-s02 from-s20" aria-label="主張型の選択を切り替える"></label><label for="s120" class="from-s12" aria-label="主張型の選択を切り替える"></label><label for="s210" class="from-s21" aria-label="主張型の選択を切り替える"></label><label for="s12" class="from-s012 from-s102 from-s120" aria-label="主張型の選択を切り替える"></label><label for="s21" class="from-s021 from-s201 from-s210" aria-label="主張型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="主張型の詳細" aria-haspopup="dialog" aria-controls="detail-0" commandfor="detail-0" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+<div class="option-line row1"><label class="one-choice" style="--c:#2255b2;--bg:#eaf2ff"><input type="radio" name="q0" id="r1" class="axis0 any-choice last-1 member-1" value="追従型" autocomplete="off" aria-label="追従型、自分の役割や責任を果たす。自分の良心や周りの期待を基準に動く。参考MBTI、IJなど">
+<b>追従型</b><em>自分の役割や責任を果たす</em><span class="detail">自分の良心や周りの期待を基準に動く</span><span class="ref">IJ<small>など</small></span></label>
+<label class="many-choice" style="--c:#2255b2;--bg:#eaf2ff"><input type="checkbox" class="axis0 member-1" id="m1" value="追従型" autocomplete="off" aria-label="追従型、自分の役割や責任を果たす。自分の良心や周りの期待を基準に動く。参考MBTI、IJなど">
+<b>追従型</b><em>自分の役割や責任を果たす</em><span class="detail">自分の良心や周りの期待を基準に動く</span><span class="ref">IJ<small>など</small></span></label><div class="transitions"><label for="r1" class="from-clear-0" aria-label="追従型の選択を切り替える"></label><label for="s01" class="from-r0" aria-label="追従型の選択を切り替える"></label><label for="clear-0" class="from-r1" aria-label="追従型の選択を切り替える"></label><label for="s21" class="from-r2" aria-label="追従型の選択を切り替える"></label><label for="r0" class="from-s01 from-s10" aria-label="追従型の選択を切り替える"></label><label for="s021" class="from-s02" aria-label="追従型の選択を切り替える"></label><label for="r2" class="from-s12 from-s21" aria-label="追従型の選択を切り替える"></label><label for="s201" class="from-s20" aria-label="追従型の選択を切り替える"></label><label for="s02" class="from-s012 from-s021 from-s102" aria-label="追従型の選択を切り替える"></label><label for="s20" class="from-s120 from-s201 from-s210" aria-label="追従型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="追従型の詳細" aria-haspopup="dialog" aria-controls="detail-1" commandfor="detail-1" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+<div class="option-line row2"><label class="one-choice" style="--c:#007664;--bg:#e1f7f1"><input type="radio" name="q0" id="r2" class="axis0 any-choice last-2 member-2" value="遊離型" autocomplete="off" aria-label="遊離型、周りから一歩引く。人と距離を置き、自分の世界に戻る。参考MBTI、IPなど">
+<b>遊離型</b><em>周りから一歩引く</em><span class="detail">人と距離を置き、自分の世界に戻る</span><span class="ref">IP<small>など</small></span></label>
+<label class="many-choice" style="--c:#007664;--bg:#e1f7f1"><input type="checkbox" class="axis0 member-2" id="m2" value="遊離型" autocomplete="off" aria-label="遊離型、周りから一歩引く。人と距離を置き、自分の世界に戻る。参考MBTI、IPなど">
+<b>遊離型</b><em>周りから一歩引く</em><span class="detail">人と距離を置き、自分の世界に戻る</span><span class="ref">IP<small>など</small></span></label><div class="transitions"><label for="r2" class="from-clear-0" aria-label="遊離型の選択を切り替える"></label><label for="s02" class="from-r0" aria-label="遊離型の選択を切り替える"></label><label for="s12" class="from-r1" aria-label="遊離型の選択を切り替える"></label><label for="clear-0" class="from-r2" aria-label="遊離型の選択を切り替える"></label><label for="s012" class="from-s01" aria-label="遊離型の選択を切り替える"></label><label for="r0" class="from-s02 from-s20" aria-label="遊離型の選択を切り替える"></label><label for="s102" class="from-s10" aria-label="遊離型の選択を切り替える"></label><label for="r1" class="from-s12 from-s21" aria-label="遊離型の選択を切り替える"></label><label for="s01" class="from-s012 from-s021 from-s201" aria-label="遊離型の選択を切り替える"></label><label for="s10" class="from-s102 from-s120 from-s210" aria-label="遊離型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="遊離型の詳細" aria-haspopup="dialog" aria-controls="detail-2" commandfor="detail-2" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+</section>
+<section role="group" aria-labelledby="q1"><div class="stored" hidden><input hidden type="radio" name="q1" id="clear-1" autocomplete="off" class=""><input hidden type="radio" name="q1" id="s34" autocomplete="off" class="axis1 any-choice last-4 member-3 member-4"><input hidden type="radio" name="q1" id="s35" autocomplete="off" class="axis1 any-choice last-5 member-3 member-5"><input hidden type="radio" name="q1" id="s43" autocomplete="off" class="axis1 any-choice last-3 member-4 member-3"><input hidden type="radio" name="q1" id="s45" autocomplete="off" class="axis1 any-choice last-5 member-4 member-5"><input hidden type="radio" name="q1" id="s53" autocomplete="off" class="axis1 any-choice last-3 member-5 member-3"><input hidden type="radio" name="q1" id="s54" autocomplete="off" class="axis1 any-choice last-4 member-5 member-4"><input hidden type="radio" name="q1" id="s345" autocomplete="off" class="axis1 any-choice last-5 member-3 member-4 member-5"><input hidden type="radio" name="q1" id="s354" autocomplete="off" class="axis1 any-choice last-4 member-3 member-5 member-4"><input hidden type="radio" name="q1" id="s435" autocomplete="off" class="axis1 any-choice last-5 member-4 member-3 member-5"><input hidden type="radio" name="q1" id="s453" autocomplete="off" class="axis1 any-choice last-3 member-4 member-5 member-3"><input hidden type="radio" name="q1" id="s534" autocomplete="off" class="axis1 any-choice last-4 member-5 member-3 member-4"><input hidden type="radio" name="q1" id="s543" autocomplete="off" class="axis1 any-choice last-3 member-5 member-4 member-3"></div><h2 id="q1"><span>02</span>問題が起きたら？<small>問題への反応</small><small class="legend">MBTI（参考）</small></h2>
+<div class="option-line row3"><label class="one-choice" style="--c:#986000;--bg:#fff4d8"><input type="radio" name="q1" id="r3" class="axis1 any-choice last-3 member-3" value="楽観型" autocomplete="off" aria-label="楽観型、問題を見ないようにする人。「大丈夫、なんとかなるよ」と思う人。参考MBTI、SP・EPなど">
+<b>楽観型</b><em>問題を見ないようにする人</em><span class="detail">「大丈夫、なんとかなるよ」と思う人。</span><span class="ref">SP・EP<small>など</small></span></label>
+<label class="many-choice" style="--c:#986000;--bg:#fff4d8"><input type="checkbox" class="axis1 member-3" id="m3" value="楽観型" autocomplete="off" aria-label="楽観型、問題を見ないようにする人。「大丈夫、なんとかなるよ」と思う人。参考MBTI、SP・EPなど">
+<b>楽観型</b><em>問題を見ないようにする人</em><span class="detail">「大丈夫、なんとかなるよ」と思う人。</span><span class="ref">SP・EP<small>など</small></span></label><div class="transitions"><label for="r3" class="from-clear-1" aria-label="楽観型の選択を切り替える"></label><label for="clear-1" class="from-r3" aria-label="楽観型の選択を切り替える"></label><label for="s43" class="from-r4" aria-label="楽観型の選択を切り替える"></label><label for="s53" class="from-r5" aria-label="楽観型の選択を切り替える"></label><label for="r4" class="from-s34 from-s43" aria-label="楽観型の選択を切り替える"></label><label for="r5" class="from-s35 from-s53" aria-label="楽観型の選択を切り替える"></label><label for="s453" class="from-s45" aria-label="楽観型の選択を切り替える"></label><label for="s543" class="from-s54" aria-label="楽観型の選択を切り替える"></label><label for="s45" class="from-s345 from-s435 from-s453" aria-label="楽観型の選択を切り替える"></label><label for="s54" class="from-s354 from-s534 from-s543" aria-label="楽観型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="楽観型の詳細" aria-haspopup="dialog" aria-controls="detail-3" commandfor="detail-3" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+<div class="option-line row4"><label class="one-choice" style="--c:#5046a6;--bg:#efedff"><input type="radio" name="q1" id="r4" class="axis1 any-choice last-4 member-4" value="合理型" autocomplete="off" aria-label="合理型、問題を表面的にとらえる人。「原因と論点はなんですか」と冷静に考える人。参考MBTI、Tなど">
+<b>合理型</b><em>問題を表面的にとらえる人</em><span class="detail">「原因と論点はなんですか」と冷静に考える人。</span><span class="ref">T<small>など</small></span></label>
+<label class="many-choice" style="--c:#5046a6;--bg:#efedff"><input type="checkbox" class="axis1 member-4" id="m4" value="合理型" autocomplete="off" aria-label="合理型、問題を表面的にとらえる人。「原因と論点はなんですか」と冷静に考える人。参考MBTI、Tなど">
+<b>合理型</b><em>問題を表面的にとらえる人</em><span class="detail">「原因と論点はなんですか」と冷静に考える人。</span><span class="ref">T<small>など</small></span></label><div class="transitions"><label for="r4" class="from-clear-1" aria-label="合理型の選択を切り替える"></label><label for="s34" class="from-r3" aria-label="合理型の選択を切り替える"></label><label for="clear-1" class="from-r4" aria-label="合理型の選択を切り替える"></label><label for="s54" class="from-r5" aria-label="合理型の選択を切り替える"></label><label for="r3" class="from-s34 from-s43" aria-label="合理型の選択を切り替える"></label><label for="s354" class="from-s35" aria-label="合理型の選択を切り替える"></label><label for="r5" class="from-s45 from-s54" aria-label="合理型の選択を切り替える"></label><label for="s534" class="from-s53" aria-label="合理型の選択を切り替える"></label><label for="s35" class="from-s345 from-s354 from-s435" aria-label="合理型の選択を切り替える"></label><label for="s53" class="from-s453 from-s534 from-s543" aria-label="合理型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="合理型の詳細" aria-haspopup="dialog" aria-controls="detail-4" commandfor="detail-4" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+<div class="option-line row5"><label class="one-choice" style="--c:#af3669;--bg:#ffedf4"><input type="radio" name="q1" id="r5" class="axis1 any-choice last-5 member-5" value="反応型" autocomplete="off" aria-label="反応型、問題を大袈裟にとらえる人。「なんでだよ！」と感情が湧き出る人。参考MBTI、NFなど">
+<b>反応型</b><em>問題を大袈裟にとらえる人</em><span class="detail">「なんでだよ！」と感情が湧き出る人。</span><span class="ref">NF<small>など</small></span></label>
+<label class="many-choice" style="--c:#af3669;--bg:#ffedf4"><input type="checkbox" class="axis1 member-5" id="m5" value="反応型" autocomplete="off" aria-label="反応型、問題を大袈裟にとらえる人。「なんでだよ！」と感情が湧き出る人。参考MBTI、NFなど">
+<b>反応型</b><em>問題を大袈裟にとらえる人</em><span class="detail">「なんでだよ！」と感情が湧き出る人。</span><span class="ref">NF<small>など</small></span></label><div class="transitions"><label for="r5" class="from-clear-1" aria-label="反応型の選択を切り替える"></label><label for="s35" class="from-r3" aria-label="反応型の選択を切り替える"></label><label for="s45" class="from-r4" aria-label="反応型の選択を切り替える"></label><label for="clear-1" class="from-r5" aria-label="反応型の選択を切り替える"></label><label for="s345" class="from-s34" aria-label="反応型の選択を切り替える"></label><label for="r3" class="from-s35 from-s53" aria-label="反応型の選択を切り替える"></label><label for="s435" class="from-s43" aria-label="反応型の選択を切り替える"></label><label for="r4" class="from-s45 from-s54" aria-label="反応型の選択を切り替える"></label><label for="s34" class="from-s345 from-s354 from-s534" aria-label="反応型の選択を切り替える"></label><label for="s43" class="from-s435 from-s453 from-s543" aria-label="反応型の選択を切り替える"></label></div>
+<button class="detail-open" type="button" aria-label="反応型の詳細" aria-haspopup="dialog" aria-controls="detail-5" commandfor="detail-5" command="show-modal"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.3"/><path d="M11 11h1v5.2M10.5 16.2h3"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></svg>詳細</button></div>
+<div class="credit">引用元　<cite>あなたは問題が起きた時に「見ないようにする」？<span>「表面的にとらえる」？「大袈裟にとらえる」？</span></cite></div>
+</section>
+</div><aside><svg viewBox="-312 -296 624 610" role="img" aria-label="エニアグラムの候補"><rect x="-312" y="-296" width="624" height="610" fill="#f6f7fc"/><g class="wheel n1">
+        <path d="M0 0 L105.34220414430597,-289.4253272020598 L266.7358243656071,-154.00000000000003 Z" fill="#ffb2d2" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="113" y="-137" font-size="43">1</text><text x="152" y="-139" font-size="34">🐻‍❄️</text><text x="133" y="-105" font-size="29">理想家</text>
+      </g><g class="wheel n2">
+        <path d="M0 0 L266.7358243656071,-154.00000000000003 L303.3207879277601,53.483638721414536 Z" fill="#8fd8ff" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="185" y="-22" font-size="43">2</text><text x="224" y="-24" font-size="34">🐰</text><text x="205" y="10" font-size="29">献身者</text>
+      </g><g class="wheel n3">
+        <path d="M0 0 L303.3207879277601,53.483638721414536 L197.97858378345416,235.94168848064518 Z" fill="#93bdff" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="165" y="134" font-size="43">3</text><text x="204" y="132" font-size="34">🐧</text><text x="185" y="166" font-size="29">達成者</text>
+      </g><g class="wheel n4">
+        <path d="M0 0 L197.97858378345416,235.94168848064518 L3.7719121413738476e-14,308 Z" fill="#7ce1df" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="58" y="219" font-size="43">4</text><text x="97" y="217" font-size="34">🐱</text><text x="78" y="251" font-size="29">個性派</text>
+      </g><g class="wheel n5">
+        <path d="M0 0 L3.7719121413738476e-14,308 L-197.9785837834541,235.94168848064524 Z" fill="#b9e47c" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="-98" y="219" font-size="43">5</text><text x="-59" y="217" font-size="34">🦉</text><text x="-78" y="251" font-size="29">分析家</text>
+      </g><g class="wheel n6">
+        <path d="M0 0 L-197.9785837834541,235.94168848064524 L-303.3207879277601,53.48363872141454 Z" fill="#ffde74" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="-205" y="134" font-size="43">6</text><text x="-166" y="132" font-size="34">🐺</text><text x="-185" y="166" font-size="29">慎重派</text>
+      </g><g class="wheel n7">
+        <path d="M0 0 L-303.3207879277601,53.48363872141454 L-266.7358243656071,-154.00000000000003 Z" fill="#ffb35d" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="-229" y="-14" font-size="43">7</text><text x="-190" y="-16" font-size="34">🐶</text><text x="-209" y="18" font-size="29">楽天家</text>
+      </g><g class="wheel n8">
+        <path d="M0 0 L-266.7358243656071,-154.00000000000003 L-105.34220414430592,-289.4253272020598 Z" fill="#ff968e" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="-153" y="-137" font-size="43">8</text><text x="-114" y="-139" font-size="34">🦁</text><text x="-133" y="-105" font-size="29">統率者</text>
+      </g><g class="wheel n9">
+        <path d="M0 0 L-105.34220414430592,-289.4253272020598 L105.34220414430604,-289.42532720205975 Z" fill="#c7aff8" stroke="#f6f7fc" stroke-width="5" stroke-linejoin="round"></path>
+        <text x="-20" y="-204" font-size="43">9</text><text x="19" y="-206" font-size="34">🐹</text><text x="0" y="-172" font-size="29">調停者</text>
+      </g><circle r="115" fill="white" stroke="#f6f7fc" stroke-width="5"/><g class="center start"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">9つ</text></g>
+<g class="center single0"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center single1"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center single2"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center single3"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center single4"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center single5"><text y="-23" font-size="34">候補</text><text y="52" font-size="70">3つ</text></g>
+<g class="center type7"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">7</text></g>
+<g class="center type3"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">3</text></g>
+<g class="center type8"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">8</text></g>
+<g class="center type2"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">2</text></g>
+<g class="center type1"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">1</text></g>
+<g class="center type6"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">6</text></g>
+<g class="center type9"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">9</text></g>
+<g class="center type5"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">5</text></g>
+<g class="center type4"><text y="-23" font-size="34">タイプ</text><text y="52" font-size="70">4</text></g>
+<g class="multi-center"><text y="-23">候補</text><text class="total" y="52" data-count="1">1つ</text><text class="total" y="52" data-count="2">2つ</text><text class="total" y="52" data-count="3">3つ</text><text class="total" y="52" data-count="4">4つ</text><text class="total" y="52" data-count="6">6つ</text><text class="total" y="52" data-count="9">9つ</text></g></svg><div class="result-panel" role="status" aria-live="polite" aria-atomic="true"><div class="result start"><div>社会的スタイル × 問題への反応</div><strong>各欄から1つずつ選択</strong><p>選ぶたびに円図の候補が絞られます</p></div>
+<div class="result single0"><div>主張型</div><strong>候補 3・7・8</strong><p>問題への反応を選ぶと1つに絞れます</p></div>
+<div class="result single1"><div>追従型</div><strong>候補 1・2・6</strong><p>問題への反応を選ぶと1つに絞れます</p></div>
+<div class="result single2"><div>遊離型</div><strong>候補 4・5・9</strong><p>問題への反応を選ぶと1つに絞れます</p></div>
+<div class="result single3"><div>楽観型</div><strong>候補 2・7・9</strong><p>社会的スタイルを選ぶと1つに絞れます</p></div>
+<div class="result single4"><div>合理型</div><strong>候補 1・3・5</strong><p>社会的スタイルを選ぶと1つに絞れます</p></div>
+<div class="result single5"><div>反応型</div><strong>候補 4・6・8</strong><p>社会的スタイルを選ぶと1つに絞れます</p></div>
+<div class="result type7"><div>主張型 × 楽観型</div><strong>タイプ7　楽天家</strong><p>別の可能性を探し、面白そうな方へ動く</p></div>
+<div class="result type3"><div>主張型 × 合理型</div><strong>タイプ3　達成者</strong><p>目標を決め、結果につながる手を打つ</p></div>
+<div class="result type8"><div>主張型 × 反応型</div><strong>タイプ8　統率者</strong><p>問題に正面から向き合い、率直な答えを求める</p></div>
+<div class="result type2"><div>追従型 × 楽観型</div><strong>タイプ2　献身者</strong><p>人の役に立とうと、相手を励まし支える</p></div>
+<div class="result type1"><div>追従型 × 合理型</div><strong>タイプ1　理想家</strong><p>正しいやり方を考え、改善点を一つずつ直す</p></div>
+<div class="result type6"><div>追従型 × 反応型</div><strong>タイプ6　慎重派</strong><p>不安な点を周りに確かめ、リスクに備える</p></div>
+<div class="result type9"><div>遊離型 × 楽観型</div><strong>タイプ9　調停者</strong><p>争いから距離を置き、穏やかさを取り戻そうとする</p></div>
+<div class="result type5"><div>遊離型 × 合理型</div><strong>タイプ5　分析家</strong><p>一人で情報を整理し、仕組みを理解しようとする</p></div>
+<div class="result type4"><div>遊離型 × 反応型</div><strong>タイプ4　個性派</strong><p>自分の気持ちを掘り下げ、わかってほしいと願う</p></div>
+<div class="multi-result" role="list" aria-label="候補のタイプ">
+<span class="candidate n1" role="listitem" style="--type-color:#ffb2d2"><span class="number">1</span>理想家</span>
+<span class="candidate n2" role="listitem" style="--type-color:#8fd8ff"><span class="number">2</span>献身者</span>
+<span class="candidate n3" role="listitem" style="--type-color:#93bdff"><span class="number">3</span>達成者</span>
+<span class="candidate n4" role="listitem" style="--type-color:#7ce1df"><span class="number">4</span>個性派</span>
+<span class="candidate n5" role="listitem" style="--type-color:#b9e47c"><span class="number">5</span>分析家</span>
+<span class="candidate n6" role="listitem" style="--type-color:#ffde74"><span class="number">6</span>慎重派</span>
+<span class="candidate n7" role="listitem" style="--type-color:#ffb35d"><span class="number">7</span>楽天家</span>
+<span class="candidate n8" role="listitem" style="--type-color:#ff968e"><span class="number">8</span>統率者</span>
+<span class="candidate n9" role="listitem" style="--type-color:#c7aff8"><span class="number">9</span>調停者</span>
+</div></div></aside></article>
+<footer><span>結果はタイプを探る目安です。</span> <span>MBTIは参考例で、判定には使いません。</span></footer></form></main></div>
+<dialog class="type-dialog hornevian" id="detail-0" style="--c:#ac430c;--bg:#fff0e5" aria-labelledby="title-0" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>01</span>ホーナイグループ ｜ 社会的スタイル</div><h2 id="title-0">主張型<small lang="en">Assertive</small></h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="主張型の説明"><div class="axis">自分の欲求を満たすために、どう動くか？</div><div class="motive">自分から取りにいく</div><p class="why">欲しいものを得るために、<strong>自分から周囲や状況に働きかける</strong>。</p><p class="extra">困難に直面しても、自分の望みを前に出し、状況を変えようとする。</p><div class="reading"><h3>根底にある感覚</h3><div class="inner-lines"><p>「欲しいなら、自分から動こう」</p><p>「自分の望む方向に状況を変えたい」</p><p>「誰かが動いてくれるまで待てない」</p></div></div><div class="reading"><h3>欲しいものをどう取りにいく？</h3><div class="case"><div class="case-name"><span class="num" aria-label="タイプ3" style="--tint:#93bdff">3</span>達成する人</div><p>成果を出して、周囲の評価を得る。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ7" style="--tint:#ffb35d">7</span>熱中する人</div><p>楽しめることや選択肢を自ら探す。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ8" style="--tint:#ff968e">8</span>挑戦する人</div><p>主導権を握り、自分の自由を確保する。</p></div></div><div class="note-box"><p><strong>気の強さ、声の大きさ、リーダーシップは必須条件ではない。</strong></p><p>たとえばタイプ7は、人と争うのが苦手でも、やりたいことには自分から動ける。</p></div><p class="source-line">出典　リソ＆ハドソン『The Wisdom of the Enneagram』<br>「The Hornevian Groups」 ／ <span>日本エニアグラム学会「社会的スタイル」</span></p></div></dialog>
+<dialog class="type-dialog hornevian" id="detail-1" style="--c:#2255b2;--bg:#eaf2ff" aria-labelledby="title-1" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>01</span>ホーナイグループ ｜ 社会的スタイル</div><h2 id="title-1">追従型<small lang="en">Compliant</small></h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="追従型の説明"><div class="axis">自分の欲求を満たすために、どう動くか？</div><div class="motive">やるべきことを果たして得る</div><p class="why"><strong>自分の中の「こうあるべき」に従って</strong>、欲求を満たそうとする。</p><p class="extra">原著でいう「超自我」とは、自分の中にある「こうあるべき」という規範意識のこと。</p><div class="reading"><h3>根底にある感覚</h3><div class="inner-lines"><p>「今、自分は何をすべきだろう？」</p><p>「きちんと責任を果たさなければ」</p><p>「ちゃんとやっていれば報われるはず」</p></div></div><div class="reading"><h3>どんな「べき」に従う？</h3><div class="case"><div class="case-name"><span class="num" aria-label="タイプ1" style="--tint:#ffb2d2">1</span>改革する人</div><p>正しいと思うことを貫く。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ2" style="--tint:#8fd8ff">2</span>助ける人</div><p>困っている人の役に立とうとする。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ6" style="--tint:#ffde74">6</span>忠実な人</div><p>責任を果たし、信頼に応えようとする。</p></div></div><div class="note-box"><p><strong>追従型でも、自分の信念から人に反対することがある。</strong></p><p>タイプ1が正義感から上司に反論したり、タイプ6が責任感から組織の判断に異議を唱えたりすることもある。</p></div><p class="source-line">出典　リソ＆ハドソン『The Wisdom of the Enneagram』<br>「The Hornevian Groups」 ／ <span>日本エニアグラム学会「社会的スタイル」</span></p></div></dialog>
+<dialog class="type-dialog hornevian" id="detail-2" style="--c:#007664;--bg:#e1f7f1" aria-labelledby="title-2" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>01</span>ホーナイグループ ｜ 社会的スタイル</div><h2 id="title-2">遊離型<small lang="en">Withdrawn</small></h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="遊離型の説明"><div class="axis">自分の欲求を満たすために、どう動くか？</div><div class="motive">一歩引いて、自分の内側に戻る</div><p class="why">外界から距離を取り、<strong>自分の内側で欲求を満たそうとする</strong>。</p><p class="extra">人から物理的に離れることもあれば、その場にいながら心の中で距離を取ることもある。</p><div class="reading"><h3>根底にある感覚</h3><div class="inner-lines"><p>「いったん自分の世界に戻りたい」</p><p>「外から干渉されたくない」</p><p>「自分の中で処理したい」</p></div></div><div class="reading"><h3>一歩引いて、どこに戻る？</h3><div class="case"><div class="case-name"><span class="num" aria-label="タイプ4" style="--tint:#7ce1df">4</span>個性的な人</div><p>自分の感情や空想、理想の世界に浸る。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ5" style="--tint:#b9e47c">5</span>調べる人</div><p>考えを整理し、理解を深めることに集中する。</p></div><div class="case"><div class="case-name"><span class="num" aria-label="タイプ9" style="--tint:#c7aff8">9</span><span>平和を<span class="phrase">もたらす人</span></span></div><p>慣れ親しんだ心地よい世界に戻る。</p></div></div><div class="note-box"><p><strong>人見知りや、おとなしい性格だけでは判断できない。</strong></p><p>タイプ9は、みんなと楽しく過ごしながらも、自分の望みを口にする場面では一歩引くことがある。</p></div><p class="source-line">出典　リソ＆ハドソン『The Wisdom of the Enneagram』<br>「The Hornevian Groups」 ／ <span>日本エニアグラム学会「社会的スタイル」</span></p></div></dialog>
+<dialog class="type-dialog" id="detail-3" style="--c:#986000;--bg:#fff4d8" aria-labelledby="title-3" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>02</span>ハーモニックグループ</div><h2 id="title-3">肯定型<small>（楽観型）</small></h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="肯定型の説明">
+ <ul class="type-chips" aria-label="該当するタイプ"><li style="--chip:#d7f0ff"><span aria-hidden="true">🐰</span>タイプ2</li><li style="--chip:#ffe6c8"><span aria-hidden="true">🐶</span>タイプ7</li><li style="--chip:#ece2ff"><span aria-hidden="true">🐹</span>タイプ9</li></ul>
+ <div class="reading"><h3>問題の受け止め方</h3><p>常に<strong>明るい見通しを立てて</strong>、楽観的に物事を考える。<br>何事も肯定的に受け止め、前向きに対処しようとする。</p>
+</div>
+<div class="reading"><h3>見落としやすいこと</h3><p>物事の<strong>否定的な側面</strong>は見ないように・認めないようにする傾向が。</p>
+<p>「何があっても大丈夫」と自分や他人に言い聞かせ、物事の重大さを<strong>過小評価しようとする</strong>。</p>
+</div>
+</div></dialog>
+<dialog class="type-dialog" id="detail-4" style="--c:#5046a6;--bg:#efedff" aria-labelledby="title-4" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>02</span>ハーモニックグループ</div><h2 id="title-4">合理型</h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="合理型の説明">
+ <ul class="type-chips" aria-label="該当するタイプ"><li style="--chip:#ffe0ed"><span aria-hidden="true">🐻‍❄️</span>タイプ1</li><li style="--chip:#deebff"><span aria-hidden="true">🐧</span>タイプ3</li><li style="--chip:#e8f7d0"><span aria-hidden="true">🦉</span>タイプ5</li></ul>
+ <div class="reading"><h3>問題への向き合い方</h3><p>問題に対し、客観的・理性的に対処しようとする。<br><strong>自分の感情は脇に置いて</strong>、合理的に問題解決を図ろうとする。</p>
+</div>
+<div class="reading"><h3>周りとのすれ違い</h3><p>他人に対しても自分と同じような物事の考え方を求めることがある。</p>
+<p><strong>自分や他人の感情に気づきにくい</strong>面がある。</p>
+</div>
+</div></dialog>
+<dialog class="type-dialog" id="detail-5" style="--c:#af3669;--bg:#ffedf4" aria-labelledby="title-5" closedby="any">
+<div class="dialog-top">
+ <div><div class="dialog-group"><span>02</span>ハーモニックグループ</div><h2 id="title-5">反応型</h2></div>
+ <form method="dialog"><button class="detail-close" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+</div>
+<div class="dialog-content" tabindex="0" role="region" aria-label="反応型の説明">
+ <ul class="type-chips" aria-label="該当するタイプ"><li style="--chip:#d6f6f5"><span aria-hidden="true">🐱</span>タイプ4</li><li style="--chip:#fff2c3"><span aria-hidden="true">🐺</span>タイプ6</li><li style="--chip:#ffddd9"><span aria-hidden="true">🦁</span>タイプ8</li></ul>
+ <div class="reading"><h3>最初に出る反応</h3><p>問題・葛藤に対して<strong>感情的に反応する</strong>。<br>自分がどう感じているかを表現し、他者にもそれを強要する。</p>
+</div>
+<div class="reading"><h3>最優先すること</h3><p><strong>自分自身の感情処理が第一優先</strong>。<br>感情を爆発させさえすれば、問題を解決した気になりがち。</p>
+</div>
+</div></dialog>
+<script>
+document.querySelectorAll('.detail-open').forEach(trigger=>{
+ const panel=document.getElementById(trigger.getAttribute('aria-controls'));
+ const close=panel.querySelector('.detail-close');
+ const dismiss=()=>{if(panel.open)panel.close()};
+ trigger.addEventListener('click',e=>{
+   e.preventDefault();
+   panel.showModal();
+   panel.querySelector('.dialog-content').scrollTop=0;
+ });
+ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
+ panel.addEventListener('click',e=>{
+   if(e.target!==panel)return;
+   const box=panel.getBoundingClientRect();
+   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dismiss();
+ });
+ close.addEventListener('click',e=>{e.preventDefault();dismiss()});
+});
+
+// モード変更時の引き継ぎと、同じ選択肢を再度押したときの解除。
+const form=document.getElementById('quiz');
+const mode=document.getElementById('multi');
+const radios=Array.from(form.querySelectorAll('.one-choice input[type=radio]'));
+const boxes=Array.from(form.querySelectorAll('input[type=checkbox]'));
+const last=[[],[]];
+let chosen={};
+function sync(){
+ chosen={};
+ for(const r of radios)if(r.checked)chosen[r.name]=r;
+}
+function groups(){
+ form.querySelectorAll('section').forEach(el=>el.setAttribute('role',mode.checked?'group':'radiogroup'));
+}
+function remember(i){
+ const axis=i<3?0:1;
+ last[axis]=last[axis].filter(n=>n!==i);
+ if(boxes[i].checked)last[axis].push(i);
+}
+// Each axis retains its ordered choices. Single mode shows only the most
+// recent entry. Editing that axis replaces its history; switching modes does not.
+function setSingle(r){
+ const i=radios.indexOf(r);
+ if(i>=0)last[i<3?0:1]=r.checked?[i]:[];
+}
+function renderMode(){
+ if(mode.checked){
+   for(let axis=0;axis<2;axis++){
+     const selected=radios.findIndex((r,i)=>Math.floor(i/3)===axis&&r.checked);
+     const history=last[axis];
+     if(selected<0)last[axis]=[];
+     else if(history[history.length-1]!==selected)last[axis]=[selected];
+   }
+   boxes.forEach((box,i)=>{box.checked=last[i<3?0:1].includes(i)});
+   radios.forEach(r=>{r.checked=false});
+ }else{
+   boxes.forEach((box,i)=>{
+     if(box.checked!==last[i<3?0:1].includes(i))remember(i);
+   });
+   radios.forEach((r,i)=>{
+     const selected=last[i<3?0:1];
+     r.checked=selected[selected.length-1]===i;
+   });
+   boxes.forEach(box=>{box.checked=false});
+ }
+ sync();groups();
+}
+mode.addEventListener('change',renderMode);
+form.addEventListener('click',e=>{
+ const r=e.target;
+ if(r.type!=='radio')return;
+ if(chosen[r.name]===r)r.checked=false;
+ setSingle(r);sync();
+});
+form.addEventListener('change',e=>{
+ if(e.target.type==='checkbox')remember(boxes.indexOf(e.target));
+});
+form.addEventListener('reset',()=>{chosen={};last[0]=[];last[1]=[]});
+window.addEventListener('pageshow',()=>{
+ sync();groups();
+ if(mode.checked)boxes.forEach((box,i)=>{if(box.checked!==last[i<3?0:1].includes(i))remember(i)});
+});
+
+// 古いブラウザのためのフォールバック。
+if(!window.CSS || !CSS.supports('selector(:has(*))')){
+ const sets=[[3,7,8],[1,2,6],[4,5,9],[2,7,9],[1,3,5],[4,6,8]];
+ function refresh(){
+  const many=mode.checked;
+  document.querySelector('main').classList.toggle('is-multi',many);
+  const active=[];
+  (many?boxes:radios).forEach((input,i)=>{
+   input.parentElement.classList.toggle('picked',input.checked);
+   if(input.checked)active.push(i);
+  });
+  const axes=[active.filter(i=>i<3),active.filter(i=>i>=3)];
+  const hits=[];
+  form.querySelectorAll('.wheel').forEach((g,i)=>{
+   const hit=axes.every(axis=>!axis.length||axis.some(j=>sets[j].includes(i+1)));
+   g.classList.toggle('dim',!hit);
+   if(hit)hits.push(i+1);
+  });
+  const key=active.length===2?'type'+hits[0]:active.length?'single'+active[0]:'start';
+  form.querySelectorAll('.center,.result').forEach(el=>el.style.display=!many&&el.classList.contains(key)?'block':'none');
+  form.querySelectorAll('.total').forEach(el=>el.style.display=Number(el.dataset.count)===hits.length?'block':'none');
+  form.querySelectorAll('.candidate').forEach((el,i)=>el.classList.toggle('omit',!hits.includes(i+1)));
+ }
+ form.addEventListener('click',refresh);
+ mode.addEventListener('change',refresh);
+ form.addEventListener('reset',()=>setTimeout(refresh,0));
+ window.addEventListener('pageshow',refresh);
+ refresh();
+}
+// Activate script-assisted transitions only after their handlers are installed.
+document.querySelector('main').classList.add('interactive');
+
+// Measure the content, not the outer wrapper whose minimum height follows the iframe.
+if (window.parent !== window) {
+  document.documentElement.classList.add('embedded');
+  const main = document.querySelector('main');
+  const reportHeight = () => parent.postMessage({
+    type: 'gallery-height', height: Math.ceil(main.getBoundingClientRect().height)
+  }, '*');
+  if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(main);
+  window.addEventListener('resize', reportHeight);
+  window.addEventListener('message', event => {
+    if (event.source === parent && event.data?.type === 'gallery-measure') reportHeight();
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.repeat && !document.querySelector('dialog[open]')) {
+      parent.postMessage({type: 'gallery-close'}, '*');
+    }
+  });
+  reportHeight();
+}
+</script></body></html>

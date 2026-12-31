@@ -74,9 +74,10 @@ ordering fields as images. They have no image upload, overwrite, or Storage
 deletion. 「一覧から外す」 removes a registration, not the deployed HTML.
 Image-only mode and the read-only legacy viewer omit apps.
 
-The Enneagram card ships as a default entry in `gallery-tools.js`. The first
-administrator session with no matching record creates `materials/tool-enneagram`
-in a Firestore transaction. The transaction never overwrites an existing record.
+The Enneagram reference chart and quick check ship as default entries in
+`gallery-tools.js`. The first administrator session creates missing records
+at `materials/tool-enneagram` and `materials/tool-enneagram-check` in separate
+Firestore transactions. Each transaction preserves existing records.
 A saved document takes precedence, including a removal marker (`removed: true`)
 to prevent automatic re-creation. No changes to Firebase rules are needed.
 
@@ -84,7 +85,11 @@ Each iframe is sandboxed with scripts only. To fit the card to the tool's
 content it may send `{type: "gallery-height", height: number}` to its parent on
 resize and when receiving `gallery-measure`. It may send `gallery-close` on Escape.
 The viewer accepts those messages only from the active iframe. Opening
-`?tool=enneagram` expands the tool in its normal position within the list.
+`?tool=enneagram` expands the reference chart in its normal position within
+the list. Open the quick check with `?tool=enneagram-check` or use
+`tools/enneagram-check/` on its own. Escape closes an open detail dialog
+before returning to the gallery. Reset clears choices and keeps the current
+selection mode.
 
 Run `node tests/gallery-tools.mjs` (Node 22.12 or later) for offline checks.
 The browser test above also covers the mixed list, a reverse lookup, the

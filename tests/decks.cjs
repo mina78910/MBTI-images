@@ -73,7 +73,7 @@ async function swipe(page, frame) {
 
 async function checkReader(browser, mobile) {
   const {page, errors} = await gallery(browser, mobile);
-  assert.equal(await page.locator(".tool-card:not(.slide-card)").count(), 2);
+  assert.equal(await page.locator(".tool-card:not(.slide-card)").count(), 3);
   assert.equal(await page.locator(".slide-card").count(), 1);
   assert(await page.locator("#addSlide").isHidden());
   await page.locator("#searchInput").fill("スライド");
@@ -147,6 +147,43 @@ async function checkEnneagram(browser, mobile) {
   console.log("PASS Enneagram check, details, multiple selection, rerender, reset and return", mobile ? "mobile" : "desktop");
 }
 
+async function checkAtlas(browser, mobile) {
+  const {page, errors} = await gallery(browser, mobile);
+  const card = page.locator('[data-material-id="tool-enneagram-atlas"]');
+  const atlas = card.frameLocator("iframe");
+  const title = "エニアグラム3分類図鑑";
+  assert.equal(await card.locator(".tool-bar strong").innerText(), title);
+  assert.equal(await card.locator(".tool-bar a").getAttribute("href"), "tools/enneagram-atlas/");
+  assert.equal(await card.locator("iframe").getAttribute("sandbox"), "allow-scripts");
+  if (mobile) await page.goto(base + "?tool=enneagram-atlas");
+  else {
+    await page.locator("#searchInput").fill(title);
+    await page.locator("#searchInput").press("Tab");
+    assert.equal(await page.locator("#gallery .viewer-card").count(), 1);
+    await card.locator(".tool-start").click();
+  }
+  await card.locator(".tool-close").waitFor();
+  assert.equal(await atlas.locator("h1").innerText(), title);
+  assert.equal(await atlas.locator(".topic").count(), 4);
+  assert.equal(await atlas.locator(".card").count(), 12);
+  assert(await atlas.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  await atlas.locator("#t3").click();
+  const panel = atlas.locator("#panel3");
+  await panel.locator(".c .action").click();
+  await panel.locator(".c article").waitFor();
+  await page.evaluate(() => window.refresh());
+  assert(await panel.locator(".c .toggle").isChecked());
+  await panel.locator(".c .head .home-link").click();
+  await atlas.locator("#panel0").waitFor();
+  assert.equal(await atlas.locator(".toggle:checked").count(), 0);
+  await atlas.locator("#t2").press("Escape");
+  await page.locator("#toolbar").waitFor();
+  assert.equal(await page.locator(".tool-open").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("PASS atlas title, navigation, rerender and return", mobile ? "mobile" : "desktop");
+}
+
 async function checkImageLoading(browser, mobile) {
   const {page, errors} = await gallery(browser, mobile);
   const fetched = new Set();
@@ -188,6 +225,7 @@ async function checkImageLoading(browser, mobile) {
 async function checkEditor(browser) {
   const {page, errors} = await gallery(browser, false, true);
   assert.equal(await page.evaluate(() => window.data["tool-enneagram-check"].appUrl), "tools/enneagram-check/");
+  assert.equal(await page.evaluate(() => window.data["tool-enneagram-atlas"].title), "エニアグラム3分類図鑑");
   await page.locator("#toolbarToggle").click();
   await page.locator("#addSlide").click();
   const picker = page.locator("dialog.slide-picker");
@@ -228,6 +266,8 @@ async function checkEditor(browser) {
     await checkReader(browser, true);
     await checkEnneagram(browser, false);
     await checkEnneagram(browser, true);
+    await checkAtlas(browser, false);
+    await checkAtlas(browser, true);
     await checkEditor(browser);
   } finally {
     await browser.close();

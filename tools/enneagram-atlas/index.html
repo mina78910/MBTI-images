@@ -1,0 +1,443 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, noimageindex"><title>エニアグラム3分類図鑑</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192f4a;background:white;font:16px/1.65 Meiryo,"Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+main{max-width:1150px;margin:auto;padding:24px clamp(14px,3vw,36px) 35px}
+h1,h2,h3,h4,p{margin:0}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+header svg{width:38px;height:38px;flex:none}
+h1{font-size:clamp(20px,3vw,28px);letter-spacing:.03em}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);opacity:0}
+label{cursor:pointer;touch-action:manipulation}
+.panel,article{display:none}
+.placeholder{text-align:center;padding:60px 10px;border:1px dashed #bbc9d8;border-radius:16px}
+.placeholder p{margin:12px;color:#617088}
+a{color:inherit}
+.intro{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:5px}
+.intro b{color:#20558d;font-size:15px}
+h2{font-size:clamp(21px,2.5vw,29px);line-height:1.45}
+mark{color:inherit;background:linear-gradient(transparent 68%,#ffeb99 68%);white-space:nowrap}
+.lead{color:#53627a}
+.hint{margin:16px 0 9px;font-size:14px;font-weight:bold}
+.cards,.results{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.a{--c:#af3623;--t:#fff3ed;--e:#efd0c1}
+.b{--c:#1557a9;--t:#eff6ff;--e:#c8ddf8}
+.c{--c:#006f5d;--t:#ebf9f4;--e:#bde5d7}
+.name{display:flex;align-items:center;gap:10px;color:var(--c);font-size:23px;font-weight:bold}
+.name small{font-size:14px}
+.key{font-size:17px;font-weight:bold}
+.desc{color:#405269;font-size:15px}
+.action{display:block;font-size:15px;font-weight:bold;text-align:center;align-self:stretch;margin-top:auto;background:var(--c);color:white;border-radius:9px;padding:9px 10px}
+.close{display:none}
+.results{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+article{min-width:0;container-type:inline-size;border-top:4px solid var(--c);margin-top:22px;padding:16px 0 0}
+article h3{font-size:24px;color:var(--c)}
+article h3 small{display:block;font-size:14px;color:#53657b;font-weight:normal}
+article h3 span{display:inline-block;font-size:16px;padding:3px 9px;border-radius:7px;background:var(--c);color:white;margin-right:10px}
+article>p{margin-top:7px}
+.definition{font-size:18px;font-weight:bold}
+.grid{display:grid;grid-template-columns:38% minmax(0,1fr);gap:24px;margin:18px 0}
+aside{padding:16px;background:var(--t);border-radius:12px}
+aside p{margin-top:8px}
+h4,.row b{color:var(--c)}
+h4{font-size:18px;margin-bottom:7px}
+.row{display:grid;grid-template-columns:175px 1fr;align-items:center;padding:10px 0;border-top:1px solid #dfe5ee}
+i{display:inline-grid;place-items:center;font:700 16px sans-serif;color:white;background:var(--c);width:27px;height:27px;border-radius:50%;margin-right:7px}
+.note{border-left:4px solid #edb243;padding:14px 16px;background:#fff8e7;border-radius:0 10px 10px 0}
+.note strong{color:#a02c20}
+.note p{margin-top:6px}
+.back{display:block;text-align:center;padding:10px;margin-top:12px;background:var(--t);color:var(--c);border-radius:9px;text-decoration:none;font-weight:bold}
+footer{margin-top:24px;padding-top:13px;border-top:1px solid #e1e5eb;font-size:12px;text-align:center;color:#58687d}
+@container(max-width:790px){.grid,.row{display:block}aside{margin-bottom:18px}.row b,article h3 span{display:table;margin-bottom:5px}h3{font-size:20px!important}}
+@media(hover:hover){.cards label:hover{box-shadow:0 0 0 2px var(--c)}}
+@media(max-width:790px){
+main{padding-top:15px}header{margin-bottom:13px;gap:8px}header svg{width:29px}
+.intro{display:block}.intro b{font-size:13px}.lead{font-size:14px}
+.hint{font-size:13px;margin-top:12px}
+.cards,.results{grid-template-columns:1fr;gap:10px}
+.name{font-size:20px;gap:7px}.name small{font-size:13px}
+.action{grid-area:1/2;font-size:13px;padding:8px 10px}
+.key,.desc{grid-column:1/-1}.key{font-size:16px}.desc{font-size:14px;line-height:1.55}
+.grid,.row{display:block}.row b{display:block;margin-bottom:4px}aside{margin-bottom:17px}
+}
+@media(max-width:360px){.name small{font-size:11px}.action{padding:8px 6px}.cards label{padding:10px}.key{font-size:15px}}
+@media print{.overview,.back,.action,.hint{display:none}.results{display:block}article{display:block!important;break-inside:avoid}}
+
+.cards{align-items:start;overflow-anchor:none}
+.card{position:relative;border:1px solid var(--e);border-radius:15px;min-width:0;background:white}
+.head{cursor:pointer;list-style:none;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:7px 3px;background:var(--t);border-radius:14px;padding:15px;touch-action:manipulation}
+
+.toggle:focus-visible + .head{outline:3px solid var(--c);outline-offset:2px}
+.head:hover{box-shadow:inset 0 0 0 1px var(--c)}
+.name{font-size:21px;gap:7px;flex-wrap:wrap;line-height:1.45}
+.name small{font-size:13px;white-space:nowrap}
+.key,.desc{grid-column:1/-1}
+.action{grid-area:1/2;margin:0;font-size:14px;align-self:center;padding:9px 11px}
+.toggle:checked + .head{position:sticky;top:0;z-index:3;border-radius:14px 14px 0 0;border-bottom:1px solid var(--e);box-shadow:0 3px 6px #1629400a;padding-block:10px}
+.toggle:checked + .head .open{display:none}
+.toggle:checked + .head .close{display:inline}
+.fold article{display:block;padding:15px;margin:0;border:0}
+article h3{font-size:19px;line-height:1.5}
+article h3 small{font-size:12px;margin-top:4px}
+.definition{font-size:16px}
+.grid,.row,.row b{display:block}
+.row b{margin-bottom:4px}
+aside{margin-bottom:16px;padding:12px}
+.note{padding:12px}
+@media(min-width:791px){.head{grid-template-rows:auto auto 1fr;align-items:start}.toggle:not(:checked) + .head{min-height:197px}.name{display:block}.name small{display:block}.action{font-size:13px;padding:8px}.desc{font-size:15px}article h3{min-height:78px}}
+@media(max-width:790px){.head{padding:12px;gap:5px}.name{font-size:20px}.action{font-size:13px}.desc{font-size:14px}.key{font-size:16px}}
+@media(max-width:360px){.head{padding:10px}.name{font-size:18px}.name small{font-size:11px}.action{padding:8px 6px}.key{font-size:15px}}
+
+html,body,main,footer{overflow-anchor:none}
+.card>.toggle{top:0;left:0}
+button.back{width:100%;border:0;cursor:pointer;font-family:inherit;font-size:16px;touch-action:manipulation}
+.hint:focus{outline:none}
+.focus{display:block;margin:4px 0;font-weight:bold;font-size:15px}
+#panel1 .grid>div h4{font-size:17px}
+#panel1 article h3{min-height:0}
+@media(min-width:791px){#panel1 .toggle:not(:checked)+.head{min-height:215px}}
+@media(min-width:1070px){#panel1 article .definition{min-height:3.3em}#panel1 article .definition+p{min-height:4.95em}#panel1 article .grid aside{min-height:205px}#panel1 .note strong{display:block;min-height:3.3em}#panel1 article .row{min-height:136px}}
+@media(max-width:790px) and (max-height:615px){
+.toggle:not(:checked)+.head{padding:8px 10px;gap:2px}
+.toggle:not(:checked)+.head .desc{font-size:13px;line-height:1.42}
+.cards{gap:7px}
+footer{margin-top:12px;padding-top:7px;font-size:11px;line-height:1.4}
+main{padding-bottom:12px}
+}
+
+#panel2 article h3{min-height:0}
+#panel2 article>p strong{display:block;color:var(--c);margin:12px 0 3px}
+#panel2 .grid h4{font-size:17px}
+@media(min-width:791px){#panel2 .toggle:not(:checked)+.head{min-height:215px}}
+@media(min-width:1070px){
+ #panel2 .definition{min-height:4.95em}
+ #panel2 .definition+p{min-height:7.1em}
+ #panel2 .grid aside{min-height:193px}
+ #panel2 .row{min-height:150px}
+ #panel2 .note strong{min-height:3.3em;display:block}
+}
+
+#panel3 article h3{min-height:0;text-wrap:balance}
+#panel3 .note strong{color:#a02c20;text-wrap:balance}
+#panel3 footer a{white-space:nowrap}
+#panel3 article>p strong{display:block;color:var(--c);margin:12px 0 3px}
+#panel3 .grid h4{font-size:17px}
+@media(min-width:791px){#panel3 .toggle:not(:checked)+.head{min-height:215px}}
+@media(min-width:1070px){
+ #panel3 .definition{min-height:4.95em}
+ #panel3 .definition+p{min-height:7.25em}
+ #panel3 .grid aside{min-height:190px}
+ #panel3 .row{min-height:157px}
+ #panel3 .note p{min-height:6.6em}
+ #panel3 .note strong{min-height:3.3em;display:block}
+}
+
+/* Overview links and tab state work with or without scripts. */
+.startpoint{position:absolute;top:0;left:0;width:1px;height:1px}
+.overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0 0 22px}
+.topic{display:block;background:white;border:1px solid #d5dfeb;border-radius:16px;overflow:hidden;box-shadow:0 2px 5px #20345109;text-decoration:none;touch-action:manipulation;min-width:0}
+.caption{display:flex;align-items:center;gap:9px;background:#f1f5fa;color:#143d70;padding:11px 16px;line-height:1.5}
+.caption>svg{flex:none}
+.caption b{font-size:16px}
+.caption strong{font-size:17px;color:#192f4a}
+.caption strong:before{content:"";display:inline-block;width:1px;height:.9em;background:#c1cedd;margin-right:10px;vertical-align:-.05em}
+.view{display:flex;gap:2px;align-items:center;margin-left:auto;font-weight:700;font-size:13px;white-space:nowrap;color:#1557a9}
+.view svg{width:14px;height:14px}
+.preview{display:flex;justify-content:space-around;gap:6px;padding:13px 10px 15px}
+.pair{display:flex;flex-direction:column;align-items:center;line-height:1.4;gap:5px;min-width:0}
+.pair b{font-size:17px;text-align:center}
+.term{font-weight:bold;display:flex;align-items:center;gap:6px;color:#435974;font-size:15px}
+.term:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.red{--dot:#dc4952}.green{--dot:#1c9e79}.blue{--dot:#367ada}.orange{--dot:#e26335}.gold{--dot:#e5a10c}
+.topic:focus-visible,.to-list:focus-visible{outline:3px solid #bf6b00;outline-offset:3px}
+@media(hover:hover){.topic:hover{box-shadow:0 3px 10px #153b6520;border-color:#487ab1}.topic:hover .view{text-decoration:underline}}
+.topic:active{transform:translateY(1px)}
+.panel{scroll-margin-top:12px}
+.overview-link{display:flex;justify-content:flex-end;margin:0 0 6px}
+.to-list{font-size:14px;line-height:1.3;display:inline-flex;align-items:center;gap:5px;color:#1c528b;background:#fff;border:1px solid #d6e0ed;border-radius:9px;text-decoration:none;padding:8px 13px;font-weight:700}
+.to-list svg{width:17px;height:17px}
+.to-list:hover{background:#f1f5fa}
+#panel0{display:block}
+.panel:target{display:block}
+main:has(.panel:target) #panel0:not(:target){display:none}
+.panel:focus{outline:0}
+@media(min-width:900px){.overview-link{float:right;margin-left:12px}.panel>.intro{min-height:36px}}
+@media(max-width:899px){.caption{gap:6px;padding:11px 10px}.caption b,.caption strong{font-size:15px}.caption strong:before{margin-right:6px}.pair b{font-size:15px}.caption>svg{width:18px;height:18px}}
+@media(max-width:790px){.overview{grid-template-columns:1fr;gap:10px;margin-bottom:18px}.caption{padding:9px 14px}.pair b{font-size:16px}.caption b,.caption strong{font-size:16px}.preview{padding:10px 7px 12px}.pair{gap:3px}.term{font-size:14px}.overview-link{float:right;margin:0 0 6px 3px}.to-list{font-size:13px;padding:6px 10px}.intro{line-height:1.9}.intro h2{clear:both}}
+@media(max-width:460px){.caption b,.caption strong{font-size:14px}.caption{padding:8px 10px;gap:5px}.view{font-size:12px}.pair b{font-size:clamp(13px,3.92vw,16px)}.preview{padding:10px 5px 11px;gap:2px}.term{font-size:13px;gap:5px}.term:before{width:9px;height:9px}.topic{border-radius:13px}.pair{gap:3px}}
+@media(max-width:363px){.caption{gap:4px;padding:8px}.caption b,.caption strong{font-size:13px}.caption strong:before{margin-right:4px}.caption>svg{width:16px}.view{font-size:11px;gap:1px}.view svg{width:12px}.pair b{font-size:13px}}
+@media(max-width:319px){.caption{flex-wrap:wrap}.view{font-size:0}.preview{flex-direction:column;padding:7px 13px;gap:6px}.pair{flex-direction:row;justify-content:space-between}}
+@media print{.overview,.overview-link{display:none!important}}
+
+#home2:target~#panel2{display:block}
+#home2:target~#panel0:not(#panel2){display:none}
+main:has(#panel2:target) #t2, #home2:target~.overview #t2{border-color:#22528b;box-shadow:0 0 0 1px #22528b}
+main:has(#panel2:target) #t2 .caption, #home2:target~.overview #t2 .caption{background:#183b65;color:white}
+main:has(#panel2:target) #t2 .caption :is(strong,.view), #home2:target~.overview #t2 .caption :is(strong,.view){color:white}
+
+#home0:target~#panel0{display:block}
+#home0:target~#panel0:not(#panel0){display:none}
+main:has(#panel0:target) #t0, #home0:target~.overview #t0{border-color:#22528b;box-shadow:0 0 0 1px #22528b}
+main:has(#panel0:target) #t0 .caption, #home0:target~.overview #t0 .caption{background:#183b65;color:white}
+main:has(#panel0:target) #t0 .caption :is(strong,.view), #home0:target~.overview #t0 .caption :is(strong,.view){color:white}
+
+#home1:target~#panel1{display:block}
+#home1:target~#panel0:not(#panel1){display:none}
+main:has(#panel1:target) #t1, #home1:target~.overview #t1{border-color:#22528b;box-shadow:0 0 0 1px #22528b}
+main:has(#panel1:target) #t1 .caption, #home1:target~.overview #t1 .caption{background:#183b65;color:white}
+main:has(#panel1:target) #t1 .caption :is(strong,.view), #home1:target~.overview #t1 .caption :is(strong,.view){color:white}
+
+#home3:target~#panel3{display:block}
+#home3:target~#panel0:not(#panel3){display:none}
+main:has(#panel3:target) #t3, #home3:target~.overview #t3{border-color:#22528b;box-shadow:0 0 0 1px #22528b}
+main:has(#panel3:target) #t3 .caption, #home3:target~.overview #t3 .caption{background:#183b65;color:white}
+main:has(#panel3:target) #t3 .caption :is(strong,.view), #home3:target~.overview #t3 .caption :is(strong,.view){color:white}
+
+main:not(:has(:target)) #t0{border-color:#22528b;box-shadow:0 0 0 1px #22528b}
+main:not(:has(:target)) #t0 .caption{background:#183b65;color:white}
+main:not(:has(:target)) #t0 .caption :is(strong,.view){color:white}
+
+/* Anchor navigation works even in HTML previews that disable scripts. */
+@media screen{
+ .panel:target,main:has(.startpoint:target) .panel{min-height:calc(100vh - 47px);min-height:calc(100dvh - 47px)}
+}
+.head{--space:7px;grid-template-rows:auto 1fr;row-gap:0;position:sticky;top:0;z-index:3;min-height:0}
+.teaser{grid-column:1/-1;align-self:stretch;min-height:0;overflow:hidden}
+.teaser .key,.teaser .desc{display:block;margin-top:var(--space)}
+.toggle:checked+.head{grid-template-rows:auto 0fr}
+@media(min-width:791px){.toggle:checked+.head{padding-bottom:24px}}
+.toggle:checked+.head .teaser{visibility:hidden;opacity:0}
+.fold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;overflow:hidden;visibility:hidden;opacity:0}
+.clip{min-height:0}
+.toggle:checked~.fold{grid-template-rows:1fr;visibility:visible;opacity:1}
+@media(max-width:790px){.head{--space:5px}}
+@media(max-width:790px) and (max-height:615px){.toggle:not(:checked)+.head{--space:2px;row-gap:0}}
+
+.action .v{vertical-align:-.12em;margin-left:4px}
+.toggle:checked+.head .v{transform:rotate(180deg)}
+
+@media screen{
+ html{scroll-behavior:smooth}
+ .card{--time:600ms;--motion:var(--time) cubic-bezier(.43,0,.25,1)}
+ .head{transition:grid-template-rows var(--motion),min-height var(--motion),padding-block var(--motion),border-radius var(--motion)}
+ .head .v{transition:transform 420ms ease-in-out}
+ .teaser{transition:opacity 240ms ease-out 190ms,visibility 0s}
+ .toggle:checked+.head .teaser{transition:opacity 170ms ease-out,visibility 0s 185ms}
+ .fold{transition:grid-template-rows var(--motion),opacity 350ms ease-in 80ms,visibility 0s var(--time)}
+ .toggle:checked~.fold{transition:grid-template-rows var(--motion),opacity 380ms ease-out,visibility 0s}
+ .clip{transform:translateY(-20px);transition:transform var(--motion)}
+ .toggle:checked~.fold .clip{transform:translateY(0)}
+ .panel:target .intro mark{background-repeat:no-repeat;animation:underline 460ms ease-out 445ms backwards}
+ html:not(.guided) .panel:target>:is(.intro,.lead,.hint,.cards){animation:arrive 670ms ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+ .clip,.toggle:checked~.fold .clip{transform:none;transition:none}
+ .head .v{transition:none}
+ .panel:target .intro mark{animation:none}
+}
+@keyframes underline{from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes arrive{from{opacity:.55;transform:translateY(48px)}to{opacity:1;transform:translateY(0)}}
+@media print{.fold{display:block;visibility:visible;opacity:1;overflow:visible}.clip{transform:none}.head{position:static}}
+
+.hit{display:contents}
+.home-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--c);border:1px solid var(--c);font-weight:700;border-radius:9px;background:white;white-space:nowrap;touch-action:manipulation}
+.home-link:focus-visible{outline:3px solid #bf6b00;outline-offset:1px}
+.head>.home-link{display:none;grid-area:1/3}
+.toggle:checked+.head{grid-template-columns:minmax(0,1fr) auto auto;column-gap:6px;align-items:center;padding-block:9px}
+.toggle:checked+.head>.home-link,.toggle:checked+.head .action{display:inline-flex;align-items:center;justify-content:center}
+.toggle:checked+.head :is(.action,.home-link){font-size:13px;padding:0 9px;min-height:40px;align-self:center;line-height:1.35}
+.toggle:checked+.head .name{display:block;font-size:19px;line-height:1.35}
+.toggle:checked+.head small{display:block;font-size:12px}
+.end-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.end-actions .back{margin:0}
+.end-actions .home-link{background:var(--c);color:white;font-size:15px;min-height:46px}
+@media(max-width:359px),(min-width:791px) and (max-width:1020px){
+ .toggle:checked+.head{padding-inline:8px;column-gap:4px}
+ .toggle:checked+.head :is(.action,.home-link){font-size:12px;padding:0 6px}
+ .toggle:checked+.head .name{font-size:17px}
+ .toggle:checked+.head small{font-size:11px}
+}
+@media(min-width:791px) and (max-width:910px),(max-width:310px){
+ .toggle:checked+.head{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 0fr}
+ .toggle:checked+.head .name{grid-column:1/-1;display:flex;align-items:center;margin-bottom:5px}
+ .toggle:checked+.head .action{grid-area:2/1}
+ .toggle:checked+.head>.home-link{grid-area:2/2}
+}
+@media print{.end-actions,.head>.home-link{display:none!important}}
+</style></head><body><main><span class="startpoint" aria-hidden="true" id="home2"></span><span class="startpoint" aria-hidden="true" id="home0"></span><span class="startpoint" aria-hidden="true" id="home1"></span><span class="startpoint" aria-hidden="true" id="home3"></span>
+<header><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#18395e"/><path d="M9 10h5v20H9zm8 0h5v20h-5zm8 0h5l3 19-5 1z" fill="white"/></svg><h1 tabindex="-1">エニアグラム3分類図鑑</h1></header><nav class="overview" aria-label="4つの視点から選ぶ">
+<a href="#panel2" id="t2" class="topic" aria-controls="panel2">
+ <span class="caption"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><b>センター</b><strong>何が欲しい？</strong><span class="view">詳しく<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m8.5 5 7 7-7 7"/></svg></span></span>
+ <span class="preview"><span class="pair"><span class="term red">本能</span><b>自由</b></span><span class="pair"><span class="term green">感情</span><b>承認</b></span><span class="pair"><span class="term blue">思考</span><b>安心</b></span></span>
+</a>
+<a href="#panel0" id="t0" class="topic" aria-controls="panel0">
+ <span class="caption"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V4m0 1c6-5 10 4 16 0v10c-6 4-10-5-16 0"/></svg><b>ホーナイ</b><strong>どう手に入れる？</strong><span class="view">詳しく<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m8.5 5 7 7-7 7"/></svg></span></span>
+ <span class="preview"><span class="pair"><span class="term red">主張</span><b>取りにいく</b></span><span class="pair"><span class="term blue">追従</span><b>務めを果たす</b></span><span class="pair"><span class="term green">遊離</span><b>距離を取る</b></span></span>
+</a>
+<a href="#panel1" id="t1" class="topic" aria-controls="panel1">
+ <span class="caption"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M2 19 10 5l4.3 7.5L17 8l5 11H2Zm5-9 3 2 2.5-2M11 19l3.3-6.5"/></svg><b>ハーモニクス</b><strong>どう乗り越える？</strong><span class="view">詳しく<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m8.5 5 7 7-7 7"/></svg></span></span>
+ <span class="preview"><span class="pair"><span class="term gold">楽天</span><b>切り替える</b></span><span class="pair"><span class="term blue">合理</span><b>解決する</b></span><span class="pair"><span class="term red">反応</span><b>感情を表す</b></span></span>
+</a>
+<a href="#panel3" id="t3" class="topic" aria-controls="panel3">
+ <span class="caption"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><circle cx="8" cy="12" r="6.5"/><circle cx="16" cy="12" r="6.5"/></svg><b>ポジション</b><strong>どう関わる？</strong><span class="view">詳しく<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="m8.5 5 7 7-7 7"/></svg></span></span>
+ <span class="preview"><span class="pair"><span class="term orange">追求</span><b>理想を求める</b></span><span class="pair"><span class="term blue">提供</span><b>強みを活かす</b></span><span class="pair"><span class="term green">相互</span><b>周囲に合わせる</b></span></span>
+</a>
+</nav><section class="panel" id="panel0" tabindex="-1"><div class="overview-link"><a href="#home0" class="to-list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5m-7 7 7-7 7 7"/></svg>一覧に戻る</a></div><div class="intro"><b>ホーナイグループ</b><h2>自分の欲求を満たすために、<mark>どう動くか？</mark></h2></div><p class="lead">リソとハドソンによる3つの社会的スタイル。</p>
+<p id="choices" tabindex="-1" class="hint">各分類をタップして開閉。複数開いて比較できます。</p><form class="cards" autocomplete="off"><div class="card a"><input class="toggle" id="opta" type="checkbox" aria-controls="detaila" aria-label="主張型の詳細"><div class="head"><label class="hit" for="opta"><span class="name">主張型<small>タイプ 3・7・8</small></span><span class="teaser"><span class="key">自分から取りにいく</span><span class="desc">欲しいものを得るために、自分から周囲や状況に働きかける。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div><div class="fold"><div class="clip"><article id="detaila"><h3>自分から取りにいく<small>Assertive　｜　タイプ 3・7・8</small></h3><p class="definition">欲しいものを得るために、自分から周囲や状況に働きかける。</p><p>困難に直面しても、自分の望みを前に出し、状況を変えようとする。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「欲しいなら、自分から動こう」</p><p>「自分の望む方向に状況を変えたい」</p><p>「誰かが動いてくれるまで待てない」</p></aside><div><h4>欲しいものをどう取りにいく？</h4><div class="row"><b><i>3</i>達成する人</b>成果を出して、周囲の評価を得る。</div><div class="row"><b><i>7</i>熱中する人</b>楽しめることや選択肢を自ら探す。</div><div class="row"><b><i>8</i>挑戦する人</b>主導権を握り、自分の自由を確保する。</div></div></div><div class="note"><strong>気の強さ、声の大きさ、リーダーシップは必須条件ではない。</strong><p>たとえばタイプ7は、人と争うのが苦手でも、やりたいことには自分から動ける。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div><div class="card b"><input class="toggle" id="optb" type="checkbox" aria-controls="detailb" aria-label="追従型の詳細"><div class="head"><label class="hit" for="optb"><span class="name">追従型<small>タイプ 1・2・6</small></span><span class="teaser"><span class="key">やるべきことを果たして得る</span><span class="desc">自分の中の「こうあるべき」に従って、欲求を満たそうとする。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div><div class="fold"><div class="clip"><article id="detailb"><h3>やるべきことを果たして得る<small>Compliant　｜　タイプ 1・2・6</small></h3><p class="definition">自分の中の「こうあるべき」に従って、欲求を満たそうとする。</p><p>原著でいう「超自我」とは、自分の中にある「こうあるべき」という規範意識のこと。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「今、自分は何をすべきだろう？」</p><p>「きちんと責任を果たさなければ」</p><p>「ちゃんとやっていれば報われるはず」</p></aside><div><h4>どんな「べき」に従う？</h4><div class="row"><b><i>1</i>改革する人</b>正しいと思うことを貫く。</div><div class="row"><b><i>2</i>助ける人</b>困っている人の役に立とうとする。</div><div class="row"><b><i>6</i>忠実な人</b>責任を果たし、信頼に応えようとする。</div></div></div><div class="note"><strong>追従型でも、自分の信念から人に反対することがある。</strong><p>タイプ1が正義感から上司に反論したり、タイプ6が責任感から組織の判断に異議を唱えたりすることもある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div><div class="card c"><input class="toggle" id="optc" type="checkbox" aria-controls="detailc" aria-label="遊離型の詳細"><div class="head"><label class="hit" for="optc"><span class="name">遊離型<small>タイプ 4・5・9</small></span><span class="teaser"><span class="key">一歩引いて、自分の内側に戻る</span><span class="desc">外界から距離を取り、自分の内側で欲求を満たそうとする。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div><div class="fold"><div class="clip"><article id="detailc"><h3>一歩引いて、自分の内側に戻る<small>Withdrawn　｜　タイプ 4・5・9</small></h3><p class="definition">外界から距離を取り、自分の内側で欲求を満たそうとする。</p><p>人から物理的に離れることもあれば、その場にいながら心の中で距離を取ることもある。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「いったん自分の世界に戻りたい」</p><p>「外から干渉されたくない」</p><p>「自分の中で処理したい」</p></aside><div><h4>一歩引いて、どこに戻る？</h4><div class="row"><b><i>4</i>個性的な人</b>自分の感情や空想、理想の世界に浸る。</div><div class="row"><b><i>5</i>調べる人</b>考えを整理し、理解を深めることに集中する。</div><div class="row"><b><i>9</i>平和をもたらす人</b>慣れ親しんだ心地よい世界に戻る。</div></div></div><div class="note"><strong>人見知りや、おとなしい性格だけでは判断できない。</strong><p>タイプ9は、みんなと楽しく過ごしながらも、自分の望みを口にする場面では一歩引くことがある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div></form><footer>出典　リソ＆ハドソン『The Wisdom of the Enneagram』「The Hornevian Groups」 ／ <a target="_blank" rel="noopener" href="https://www.enneagram.ne.jp/about/description/description_1">日本エニアグラム学会「社会的スタイル」</a></footer></section><section class="panel" id="panel1" tabindex="-1"><div class="overview-link"><a href="#home1" class="to-list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5m-7 7 7-7 7 7"/></svg>一覧に戻る</a></div><div class="intro"><b>ハーモニックグループ</b><h2>思いどおりにいかないとき、<mark>まず何を優先する？</mark></h2></div>
+<p class="lead">旅行先で宿の予約ミスが発覚。9タイプの第一声は？</p>
+<p id="harmonic-choices" tabindex="-1" class="hint">各分類をタップして開閉。複数開いて比較できます。</p>
+<form class="cards" autocomplete="off">
+<div class="card c">
+<input class="toggle" id="opt-positive" type="checkbox" aria-controls="detail-positive" aria-label="楽天型の詳細"><div class="head"><label class="hit" for="opt-positive"><span class="name">楽天型<small>タイプ 2・7・9</small></span><span class="teaser"><span class="key">良い面に目を向ける</span><span class="desc">失望したときも、まだ楽しめることや、うまくいっていることに目を向ける。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-positive"><h3>良い面に目を向ける<small>Positive Outlook　｜　学会表記「肯定的反応」</small></h3><p class="definition">失望したときも、まだ楽しめることや、うまくいっていることに目を向ける。</p><p>人を励ましたり、別の楽しみを見つけたりして、自分や周りの気持ちを軽くしようとする。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「大丈夫、きっとなんとかなる」</p><p>「まだ楽しめることがあるはず」</p><p>「みんなが気まずくなるのは避けたい」</p></aside><div><h4>宿の予約が取れていなかったら？</h4><div class="row"><b><i>2</i>助ける人</b><span class="focus">相手を励ます</span>「大丈夫だよ。手配してくれたんだから、自分を責めないで。」</div><div class="row"><b><i>7</i>熱中する人</b><span class="focus">別の楽しみを探す</span>「せっかくだし、海の見えるホテルに泊まるチャンスかも！」</div><div class="row"><b><i>9</i>平和をもたらす人</b><span class="focus">場を穏やかに保つ</span>「みんなで泊まれれば、どこでもいいよ。」</div></div></div><div class="note"><strong>いつも明るく、悩みがない人とは限らない。</strong><p>「大丈夫」と切り替えるのが早いぶん、自分の落胆や問題の大きさを見過ごすこともある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card b">
+<input class="toggle" id="opt-competency" type="checkbox" aria-controls="detail-competency" aria-label="合理型の詳細"><div class="head"><label class="hit" for="opt-competency"><span class="name">合理型<small>タイプ 1・3・5</small></span><span class="teaser"><span class="key">感情を脇に置き、解決を優先する</span><span class="desc">気持ちの整理は後にして、事実を確かめ、どう解決するかを先に考える。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-competency"><h3>感情を脇に置き、解決を優先する<small>Competency　｜　学会表記「解決的反応」</small></h3><p class="definition">気持ちの整理は後にして、事実を確かめ、どう解決するかを先に考える。</p><p>正しい手順を踏む、効率よく動く、仕組みを理解するなど、何を頼りに解決するかは人によって違う。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「まず、何が起きたかを確かめよう」</p><p>「今できることは何だろう？」</p><p>「気持ちの話は、ひとまず後にしよう」</p></aside><div><h4>宿の予約が取れていなかったら？</h4><div class="row"><b><i>1</i>改革する人</b><span class="focus">手順を確かめる</span>「予約メールを開いて、日付と人数を一つずつ確認しよう。」</div><div class="row"><b><i>3</i>達成する人</b><span class="focus">効率よく動く</span>「手分けしよう。僕は近くの宿に電話するから、空室をネットで探して。」</div><div class="row"><b><i>5</i>調べる人</b><span class="focus">仕組みを調べる</span>「どの時点で予約が確定する仕組み？　サイトの条件を調べてみる。」</div></div></div><div class="note"><strong>動揺していても、解決を先に進めることがある。</strong><p>「残念だったね」と言ってほしい人に、すぐ解決策を示すと、冷たく映ることもある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card a">
+<input class="toggle" id="opt-reactive" type="checkbox" aria-controls="detail-reactive" aria-label="反応型の詳細"><div class="head"><label class="hit" for="opt-reactive"><span class="name">反応型<small>タイプ 4・6・8</small></span><span class="teaser"><span class="key">本音を伝え、真剣な反応を求める</span><span class="desc">落胆や不安、怒りを表し、相手にも同じ重みで受け止めてほしいと感じる。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-reactive"><h3>本音を伝え、真剣な反応を求める<small>Reactive　｜　学会表記「反射的反応」</small></h3><p class="definition">落胆や不安、怒りを表し、相手にも同じ重みで受け止めてほしいと感じる。</p><p>解決策が見つかっても、相手に軽く流されたと感じると、気持ちが収まりにくい。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「これがどれだけ大事か、伝わってる？」</p><p>「あなたは本当はどう思ってるの？」</p><p>「一緒に真剣に向き合ってほしい」</p></aside><div><h4>宿の予約が取れていなかったら？</h4><div class="row"><b><i>4</i>個性的な人</b><span class="focus">落胆をわかってほしい</span>「あの宿、ずっと楽しみにしてたから、かなりショック……」</div><div class="row"><b><i>6</i>忠実な人</b><span class="focus">不安を共有したい</span>「えっ、ほかの予約も本当に大丈夫？　心配だから一緒に確認して。」</div><div class="row"><b><i>8</i>挑戦する人</b><span class="focus">率直な説明を求める</span>「いや、それは困るよ。どういうことかちゃんと説明して。」</div></div></div><div class="note"><strong>静かな口調でも、反応型の人はいる。</strong><p>「本当にわかってる？」とそっと尋ねるのも、相手が同じ重みで受け止めているか確かめる方法の一つ。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div></form>
+<footer>出典　リソ＆ハドソン『<a target="_blank" rel="noopener" href="https://www.penguinrandomhouse.com/books/154581/the-wisdom-of-the-enneagram-by-don-richard-riso-and-russ-hudson/">The Wisdom of the Enneagram</a>』第5章「The Harmonic Groups」 ／ <a target="_blank" rel="noopener" href="https://www.enneagram.ne.jp/about/description/description_2">日本エニアグラム学会「ハーモニクス」</a><br>心の声と旅行中の会話は、違いを説明するための例です。</footer></section><section class="panel" id="panel2" tabindex="-1"><div class="overview-link"><a href="#home2" class="to-list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5m-7 7 7-7 7 7"/></svg>一覧に戻る</a></div>
+<div class="intro"><b>3つのセンター</b><h2>自分がいちばん<mark>求めているものは？</mark></h2></div>
+<p class="lead">誰もが本能・感情・思考の3つを使います。ストレスを感じるとき、特に頼りやすいのはどれでしょう。</p>
+<p id="center-choices" tabindex="-1" class="hint">各分類をタップして開閉。複数開いて比較できます。</p>
+<form class="cards" autocomplete="off">
+<div class="card a">
+<input class="toggle" id="opt-instinctive" type="checkbox" aria-controls="detail-instinctive" aria-label="本能型の詳細"><div class="head"><label class="hit" for="opt-instinctive"><span class="name">本能型<small>タイプ 8・9・1</small></span><span class="teaser"><span class="key">自分の意思やペースを守りたい</span><span class="desc">自分で決める自由を大切にし、人から指図されたり、干渉されたりすることに敏感。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-instinctive"><h3>自分の意思やペースを守りたい<small>Instinctive Center　｜　ガッツセンター</small></h3><p class="definition">自分で決める自由を大切にし、人から指図されたり、干渉されたりすることに敏感。</p><p><strong>背景にある感情は「怒り」。</strong>自分の意思を無視されると、8は怒りを表に出し、9は気づかずにやり過ごし、1はぐっと抑えやすい。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「自分のことは自分で決めたい」</p><p>「無理に急かされたくない」</p><p>「納得できるやり方で進めたい」</p></aside><div><h4>友達と旅行を計画するとき</h4><div class="row"><b><i>8</i>挑戦する人</b><span class="focus">主導権を握る</span>「旅行会社の案をそのまま使うの？　行き先は自分たちで決めようよ。」</div><div class="row"><b><i>9</i>平和をもたらす人</b><span class="focus">自分のペースを保つ</span>「みんなの案でいいよ。ただ、朝はのんびりできるといいな。」</div><div class="row"><b><i>1</i>改革する人</b><span class="focus">自分が正しいと思う基準を守る</span>「現地の人に迷惑がかかるなら、そのルートは変えたいな。」</div></div></div><div class="note"><strong>穏やかなタイプ9も、なぜ本能型？</strong><p>人に合わせていても、自分のペースは守りたい。急かされると、返事を先延ばしにして抵抗することもある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card c">
+<input class="toggle" id="opt-feeling" type="checkbox" aria-controls="detail-feeling" aria-label="感情型の詳細"><div class="head"><label class="hit" for="opt-feeling"><span class="name">感情型<small>タイプ 2・3・4</small></span><span class="teaser"><span class="key">自分の価値を感じたい</span><span class="desc">人からどう見られ、何を認めてもらえるかが、自分の価値を感じる手がかりになる。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-feeling"><h3>自分の価値を感じたい<small>Feeling Center　｜　ハートセンター</small></h3><p class="definition">人からどう見られ、何を認めてもらえるかが、自分の価値を感じる手がかりになる。</p><p><strong>背景にある感情は「恥」。</strong>「このままの自分では足りないかも」と感じると、2は人の好意、3は成果、4は自分らしさに支えを求める。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「自分は必要とされているかな」</p><p>「頑張ったことを認めてほしい」</p><p>「自分らしさに気づいてほしい」</p></aside><div><h4>友達と旅行を計画するとき</h4><div class="row"><b><i>2</i>助ける人</b><span class="focus">必要とされるとうれしい</span>「みんなが「助かった！」って言ってくれると、幹事をやってよかったと思う。」</div><div class="row"><b><i>3</i>達成する人</b><span class="focus">成果を認めてほしい</span>「この予算でここまで楽しめたら、企画は大成功って言ってもらえそう。」</div><div class="row"><b><i>4</i>個性的な人</b><span class="focus">自分らしさをわかってほしい</span>「この宿を選んだ理由、わかってくれるかな。窓からの景色にひかれたんだ。」</div></div></div><div class="note"><strong>成果重視のタイプ3も、なぜ感情型？</strong><p>気持ちを後回しにして効率よく動く人でも、成果を認められることで自分の価値を確かめていることがある。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card b">
+<input class="toggle" id="opt-thinking" type="checkbox" aria-controls="detail-thinking" aria-label="思考型の詳細"><div class="head"><label class="hit" for="opt-thinking"><span class="name">思考型<small>タイプ 5・6・7</small></span><span class="teaser"><span class="key">先が見えない不安を和らげたい</span><span class="desc">先が見えないとき、状況を理解したり、選択肢を確保したりして、安心を得ようとする。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-thinking"><h3>先が見えない不安を和らげたい<small>Thinking Center　｜　ヘッドセンター</small></h3><p class="definition">先が見えないとき、状況を理解したり、選択肢を確保したりして、安心を得ようとする。</p><p><strong>背景にある感情は「恐れ・不安」。</strong>5は調べて理解することで、6はリスクに備えることで、7は楽しい可能性を考えることで不安を和らげる。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「何が起きるか、見当をつけたい」</p><p>「もしものとき、どうしよう？」</p><p>「ほかの選択肢もあれば安心だ」</p></aside><div><h4>友達と旅行を計画するとき</h4><div class="row"><b><i>5</i>調べる人</b><span class="focus">理解して安心する</span>「現地の電車の仕組みを調べておこう。乗り方がわかれば自分で動ける。」</div><div class="row"><b><i>6</i>忠実な人</b><span class="focus">困る場面を想定して備える</span>「帰りの便が欠航したらどうする？　振り替えの条件を確認しておこう。」</div><div class="row"><b><i>7</i>熱中する人</b><span class="focus">楽しい選択肢を増やす</span>「雨で海に入れなくても、温泉や食べ歩きもできる。どっちも楽しそう！」</div></div></div><div class="note"><strong>楽天的なタイプ7も、なぜ思考型？</strong><p>細かく計画を立てなくても、「次はこれも楽しそう」と先の選択肢を思い描くことで、行き詰まる不安から離れられる。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div></form>
+<footer>出典　リソ＆ハドソン『<a href="https://www.penguinrandomhouse.com/books/154581/the-wisdom-of-the-enneagram-by-don-richard-riso-and-russ-hudson/" target="_blank" rel="noopener">The Wisdom of the Enneagram</a>』第5章 ／ <a href="https://www.enneagraminstitute.com/how-the-enneagram-system-works/" target="_blank" rel="noopener">The Enneagram Institute「The Centers」</a> ／ <a href="https://www.enneagram.ne.jp/about/description/description_2" target="_blank" rel="noopener">日本エニアグラム学会「センター」</a><br>心の声や旅行の会話は、違いを説明するための例です。</footer></section><section class="panel" id="panel3" tabindex="-1"><div class="overview-link"><a href="#home3" class="to-list"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5m-7 7 7-7 7 7"/></svg>一覧に戻る</a></div>
+<div class="intro"><b>ポジション（対象関係）</b><h2>望みをかなえたいとき、<mark>周りとどう関わる？</mark></h2></div>
+<p class="lead">人や環境に何を期待し、どう身構えるか。友達と旅の宿を選ぶ場面で比べてみましょう。</p>
+<p id="position-choices" tabindex="-1" class="hint">各分類をタップして開閉。複数開いて比較できます。</p>
+<form class="cards" autocomplete="off">
+<div class="card a">
+<input class="toggle" id="opt-frustration" type="checkbox" aria-controls="detail-frustration" aria-label="追求型の詳細"><div class="head"><label class="hit" for="opt-frustration"><span class="name">追求型<small>タイプ 1・4・7</small></span><span class="teaser"><span class="key">理想に近いものを探す</span><span class="desc">「本当はこうあってほしい」という理想があり、現状に足りないものが目に入る。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-frustration"><h3>理想に近いものを探す<small>Frustration　｜　欲求不満</small></h3><p class="definition">「本当はこうあってほしい」という理想があり、現状に足りないものが目に入る。</p><p><strong>「何が足りない？」</strong>1は正しさ、4は心に響く特別な何か、7はもっと楽しめる可能性を求めて、今の案に手を加えたり、別の案を探したりする。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「本当はこうあってほしい」</p><p>「悪くないけど、何かが違う」</p><p>「もっといい案があるはず」</p></aside><div><h4>友達が宿を提案したら？</h4><div class="row"><b><i>1</i>改革する人</b><span class="focus">公平な分け方を求める</span>「部屋の広さが違うのに同じ料金？　広い部屋の人が少し多めに払うのはどう？」</div><div class="row"><b><i>4</i>個性的な人</b><span class="focus">その旅ならではの体験を求める</span>「便利だけど、せっかくなら、あの町でしか味わえない雰囲気の宿がいいな。」</div><div class="row"><b><i>7</i>熱中する人</b><span class="focus">もっと楽しい可能性を探す</span>「ここもいいね！　星が見える露天風呂の宿なら、夜も楽しめそう。」</div></div></div><div class="note"><strong>楽天的なタイプ7も、なぜ追求型？</strong><p>今の案を楽しみながら「もっと面白くできそう」と次の案を探す。物足りなさが、不満の言葉に出るとは限らない。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card b">
+<input class="toggle" id="opt-rejection" type="checkbox" aria-controls="detail-rejection" aria-label="提供型の詳細"><div class="head"><label class="hit" for="opt-rejection"><span class="name">提供型<small>タイプ 2・5・8</small></span><span class="teaser"><span class="key">得意なことで人と関わる</span><span class="desc">人を頼りたい気持ちを抑え、自分の強みを生かして相手を支える側に回る。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-rejection"><h3>得意なことで人と関わる<small>Rejection　｜　拒絶</small></h3><p class="definition">人を頼りたい気持ちを抑え、自分の強みを生かして相手を支える側に回る。</p><p><strong>「自分には何ができる？」</strong>「頼んでも断られるかも」と身構えやすい。2は気遣い、5は知識、8は人を守る力を差し出して関係を築こうとする。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「人に頼むのは、少し気が引ける」</p><p>「自分の得意なことなら任せて」</p><p>「頼られる側のほうが気が楽だ」</p></aside><div><h4>友達が宿を提案したら？</h4><div class="row"><b><i>2</i>助ける人</b><span class="focus">相手の困りごとを先回りして支える</span>「膝が痛いって言ってたよね。階段の少ない部屋をお願いしておくよ。」</div><div class="row"><b><i>5</i>調べる人</b><span class="focus">知識を生かして判断材料を渡す</span>「この宿の料金プラン、ちょっと複雑だね。違いを表にして送るよ。」</div><div class="row"><b><i>8</i>挑戦する人</b><span class="focus">みんなを守るために前に立つ</span>「予算を超えそうなら、宿との交渉は引き受けるよ。みんなに無理はさせたくない。」</div></div></div><div class="note"><strong>一人を好むタイプ5も、なぜ提供型？</strong><p>人と距離を取りながらも、自分が詳しいことなら話せる。相談に乗ったり知識を伝えたりするのも、関係を築く方法の一つ。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div>
+<div class="card c">
+<input class="toggle" id="opt-attachment" type="checkbox" aria-controls="detail-attachment" aria-label="相互型の詳細"><div class="head"><label class="hit" for="opt-attachment"><span class="name">相互型<small>タイプ 3・6・9</small></span><span class="teaser"><span class="key">周囲に合わせてつながる</span><span class="desc">相手の期待やその場の状況を読み取り、つながりを保てるように自分の振る舞いを調整する。</span></span><span class="action"><span class="open">詳細を見る</span><span class="close">閉じる</span><svg aria-hidden="true" class="v" width="13" height="13" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><a class="home-link" href="#home0">一覧に戻る</a></div>
+<div class="fold"><div class="clip"><article id="detail-attachment"><h3>周囲に合わせてつながる<small>Attachment　｜　愛着</small></h3><p class="definition">相手の期待やその場の状況を読み取り、つながりを保てるように自分の振る舞いを調整する。</p><p><strong>「どうすればつながりを保てる？」</strong>3は周囲が期待する役割を引き受け、6は信頼できるかを確かめ、9はお互いが心地よくいられる共通点を探す。</p><div class="grid"><aside><h4>根底にある感覚</h4><p>「何を期待されているかな」</p><p>「この人たちを信じていい？」</p><p>「みんなが納得できる形にしたい」</p></aside><div><h4>友達が宿を提案したら？</h4><div class="row"><b><i>3</i>達成する人</b><span class="focus">期待に合わせて提案を変える</span>「みんなが楽しみなのは食事なんだね。じゃあ、料理を重視して選び直すよ。」</div><div class="row"><b><i>6</i>忠実な人</b><span class="focus">仲間と確かめ合い、信頼を築く</span>「ここに決めて本当に大丈夫？　心配なことがあれば、今のうちに話し合おう。」</div><div class="row"><b><i>9</i>平和をもたらす人</b><span class="focus">それぞれの希望に接点を見つける</span>「温泉に入りたい人も、街を歩きたい人もいるよね。駅前の温泉宿ならどう？」</div></div></div><div class="note"><strong>タイプ6は、なぜ疑問を口にする？</strong><p>「気になることも言い合える仲かな」と確かめることが、安心して一緒に進むための一歩になる。</p></div><div class="end-actions"><button type="reset" class="back">閉じる</button><a class="home-link" href="#home0">一覧に戻る</a></div></article></div></div></div></form>
+<footer>参考　<a href="https://www.theenneagramschool.com/blog/overview-of-the-centers-of-intelligence-and-object-relations" target="_blank" rel="noopener">The Enneagram School</a> ／ <a href="https://www.johnluckovich.com/articles/differencebetweenfiveandnine" target="_blank" rel="noopener">John Luckovich</a> ／ <a href="https://www.stephaniejspencer.com/blog/enneagram-triads-the-collaboration-approaches" target="_blank" rel="noopener">Stephanie Spencer</a><br>「追求・提供・相互」は図鑑での呼び方です。会話は説明用の例です。</footer></section></main><script>
+(() => {
+  if (window.parent !== window) {
+    // Keep the frame scrollable for sticky headers and in-page navigation.
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.repeat) parent.postMessage({type: 'gallery-close'}, '*');
+    });
+    // The gallery sandbox blocks new tabs. Keep citations visible in the frame.
+    for (const footer of document.querySelectorAll('footer')) {
+      for (const link of footer.querySelectorAll('a[target="_blank"]')) link.removeAttribute('href');
+      footer.append(document.createElement('br'), '出典のリンクは、画像集の「別タブで開く」から利用できます。');
+    }
+  }
+  const root=document.documentElement;
+  let frame=0;
+  function stop(){cancelAnimationFrame(frame);frame=0}
+  for(const event of ['wheel','pointerdown','touchstart','keydown','popstate','pagehide'])
+    window.addEventListener(event,stop,{capture:true,passive:true});
+
+  // Native anchors still select the panel and keep Back / Forward working.
+  // Drive the journey explicitly even in a web view that ignores smooth scroll.
+  const move=top=>window.scrollTo(0,top);
+  root.style.scrollBehavior='auto';
+  root.classList.add('guided');
+  for(const link of document.querySelectorAll('.topic,.to-list,.home-link')){
+    link.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      const hash=link.getAttribute('href');
+      const target=document.getElementById(hash.slice(1));
+      if(!target)return;
+      stop();
+      const from=window.scrollY;
+      const startOver=link.classList.contains('home-link');
+      if(!startOver && location.hash!==hash)location.hash=hash;
+      if(!target.getClientRects().length)return;
+      event.preventDefault();
+      const to=hash.startsWith('#home')?0:Math.max(0,target.getBoundingClientRect().top+window.scrollY-12);
+      const current=location.hash;
+      function finish(){
+        frame=0;
+        move(to);
+        if(startOver){
+          for(const box of document.querySelectorAll('.toggle:checked'))box.checked=false;
+          if(location.hash!==hash)location.hash=hash;
+          document.querySelector('h1').focus({preventScroll:true});
+        }
+      }
+      if(!startOver)target.focus({preventScroll:true});
+      if(Math.abs(to-from)<2){finish();return}
+      move(from);
+      const started=performance.now();
+      function step(now){
+        if(location.hash!==current)return;
+        const p=Math.min(1,Math.max(0,(now-started)/(startOver?900:680)));
+        if(p===1){finish();return}
+        const ease=p*p*(3-2*p);
+        move(from+(to-from)*ease);
+        frame=requestAnimationFrame(step);
+      }
+      frame=requestAnimationFrame(step);
+    });
+  }
+
+  // Keep the scroll position synchronized with the visible portion of the article.
+  function follow(fold,opening,target) {
+    stop();
+    const from=window.scrollY;
+    const start=fold.getBoundingClientRect().height;
+    const end=opening ? fold.querySelector('article').getBoundingClientRect().height : 0;
+    const distance=end-start;
+    const until=performance.now()+950;
+    if(Math.abs(distance)<1){move(target);return}
+    function tick(now){
+      if(!fold.getClientRects().length)return;
+      const height=fold.getBoundingClientRect().height;
+      const fraction=(height-start)/distance;
+      if(fraction>=.999 || now>until){
+        move(target);frame=0;return;
+      }
+      move(from+(target-from)*Math.max(0,fraction));
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
+  for(const cards of document.querySelectorAll('form.cards')){
+    const choices=cards.closest('.panel').querySelector('.hint');
+    for(const item of cards.querySelectorAll('.card')){
+      const box=item.querySelector('.toggle');
+      const head=item.querySelector('.head');
+      const fold=item.querySelector('.fold');
+      let origin=0;
+      head.addEventListener('click',event=>{
+        if(event.target.closest('.home-link'))return;
+        // Avoid a label focusing its offscreen input before a sticky close.
+        event.preventDefault();
+        box.focus({preventScroll:true});
+        box.click();
+      });
+      box.addEventListener('change',()=>{
+        if(!item.getClientRects().length)return;
+        const y=item.getBoundingClientRect().top;
+        if(box.checked)origin=Math.max(0,y);
+        const offset=box.checked ? 0 : Math.min(origin,Math.max(0,innerHeight-head.offsetHeight-12));
+        follow(fold,box.checked,Math.max(0,window.scrollY+y-offset));
+      });
+    }
+    cards.addEventListener('reset',()=>{
+      const open=cards.querySelector('.toggle:checked~.fold');
+      if(!open || !choices.getClientRects().length)return;
+      const target=choices.getBoundingClientRect().top+window.scrollY;
+      choices.focus({preventScroll:true});
+      follow(open,false,target);
+    });
+  }
+})();
+</script></body></html>

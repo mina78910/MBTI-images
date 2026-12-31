@@ -79,8 +79,8 @@ async function checkImageOnlyView(page, term, count) {
    await route.fulfill({contentType:'application/javascript',body});
   });
   await page.goto('http://127.0.0.1:8000'); await page.waitForFunction(()=>document.querySelectorAll('#gallery img').length===40);
-  assert.equal(await page.locator('#gallery .viewer-card').count(),43);
-  assert.equal(await page.locator('#gallery .tool-card').count(),3);
+  assert.equal(await page.locator('#gallery .viewer-card').count(),44);
+  assert.equal(await page.locator('#gallery .tool-card').count(),4);
   assert(await page.locator('#addTool').isHidden());
   await page.locator('#imageOnlyToggle').check();
   assert.equal(await page.locator('#gallery img').count(),40);

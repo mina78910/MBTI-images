@@ -22,11 +22,19 @@ export const enneagramCheck = Object.freeze({
   tags: ["エニアグラム", "ツール", "簡易判定", "ホーナイ", "ハーモニック", "MBTI"],
   appUrl: "tools/enneagram-check/"
 });
-export const builtIns = [firstTool, firstSlide, enneagramCheck];
+export const enneagramAtlas = Object.freeze({
+  id: "tool-enneagram-atlas",
+  type: "app",
+  title: "エニアグラム3分類図鑑",
+  tags: ["エニアグラム", "ツール", "エニアグラム3分類図鑑", "センター", "ホーナイ", "ハーモニック", "ハーモニクス", "ポジション", "対象関係"],
+  appUrl: "tools/enneagram-atlas/"
+});
+export const builtIns = [firstTool, firstSlide, enneagramCheck, enneagramAtlas];
 const publishedAt = {
   [firstTool.id]: "2026-12-29T10:45:00Z",
   [firstSlide.id]: "2026-12-30T07:30:00Z",
-  [enneagramCheck.id]: "2026-12-31T00:30:00Z"
+  [enneagramCheck.id]: "2026-12-31T00:30:00Z",
+  [enneagramAtlas.id]: "2026-12-31T03:45:00Z"
 };
 export const photoPath = "slide-decks/photos/";
 

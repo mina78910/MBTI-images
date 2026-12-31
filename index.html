@@ -809,6 +809,43 @@
       background: rgba(104, 115, 134, 0.2);
     }
 
+    .edit-order {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      min-height: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+    .edit-order span {
+      padding: 2px 7px;
+      min-width: 2em;
+      color: #5242ae;
+      background: white;
+      border-radius: 12px;
+      font-size: .78rem;
+    }
+    #orderEditor { width: min(408px, 94vw); padding: clamp(16px, 5vw, 24px); }
+    #orderEditor form { gap: 16px; }
+    #orderTitle {
+      margin: 5px 0 0;
+      max-height: 4.6em;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    #orderEditor label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; font-size: .9rem; font-weight: 700; }
+    #orderEditor label small { font-weight: 500; font-size: .82rem; }
+    #orderEditor input { margin-top: 6px; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    #orderEditor input[aria-invalid="true"] { border-color: #ae2434; }
+    #orderHelp, #orderNotice, #orderError { margin: 0; font-size: .86rem; line-height: 1.55; }
+    #orderHelp { color: #536074; margin-top: 6px; }
+    #orderNotice { color: #754820; background: #fff6e6; padding: 10px 12px; border-radius: 10px; }
+    #orderNotice:empty { display: none; }
+    #orderEditor footer button { min-height: 44px; }
+    #orderSave { min-width: 6em; }
+
     .viewer-card[draggable="true"] { cursor: grab; }
 
     .viewer-card.is-dragging { opacity: 0.52; }
@@ -983,6 +1020,27 @@
     </section>
     <section id="gallery" class="gallery" aria-label="MBTI資料サンプル一覧"></section>
   </main>
+  <dialog id="orderEditor" class="tool-editor" aria-labelledby="orderHeading" aria-describedby="orderTitle" hidden>
+    <form id="orderForm" novalidate>
+      <div>
+        <h2 id="orderHeading">順番編集</h2>
+        <p id="orderTitle"></p>
+      </div>
+      <div>
+        <label for="orderInput">表示順<small>1〜999の半角数字</small></label>
+        <input id="orderInput" class="tag-input" type="text" inputmode="numeric" autocomplete="off"
+          required pattern="[1-9][0-9]{0,2}" placeholder="1〜999" aria-describedby="orderHelp orderNotice orderError" autofocus>
+        <p id="orderHelp">小さい番号から順に並びます。<br>この資料の番号だけを変更します。</p>
+      </div>
+      <p id="orderNotice" role="status"></p>
+      <p id="orderError" role="alert"></p>
+      <footer>
+        <button id="orderCancel" class="auth-button" type="button">キャンセル</button>
+        <button id="orderSave" class="sort-save-button" type="submit" disabled>保存</button>
+      </footer>
+    </form>
+  </dialog>
+
   <dialog id="toolEditor" class="tool-editor" aria-labelledby="toolHeading" hidden>
     <form id="toolForm">
       <h2 id="toolHeading">ツールを追加</h2>
@@ -1539,7 +1597,14 @@
       return 0;
     }
 
+    // Moves are drafts until bulk save. Keep persisted numbers separate so a
+    // single edit never commits other cards or wipes out their pending moves.
+    const draftOrders = new Map();
+    const validOrder = value => Number.isInteger(value) && value >= 1 && value <= 999;
+    const orderLabel = item => validOrder(item.sortOrder) ? item.sortOrder : "未設定";
+
     function customOrderValue(item) {
+      if (draftOrders.has(item.id)) return draftOrders.get(item.id);
       return Number.isFinite(item.sortOrder) ? item.sortOrder : timestampMillis(item.createdAt);
     }
 
@@ -1596,6 +1661,8 @@
           <div class="card-admin-actions">
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="-1" ${visibleIndex === 0 ? "disabled" : ""}>前へ</button>
             <button class="move-button" type="button" data-move-index="${visibleIndex}" data-move-direction="1" ${visibleIndex === visibleItems.length - 1 ? "disabled" : ""}>後へ</button>
+            ${orderEditor.showModal ? `<button class="replace-control edit-order" type="button" data-edit-order
+              aria-haspopup="dialog" aria-label="順番編集　${title}　保存済みの表示順 ${orderLabel(item)}">順番編集<span>${orderLabel(item)}</span></button>` : ""}
             ${isTool ? `<button type="button" class="replace-control" data-edit-tool="${materialIndex}" ${editor.showModal ? "" : "hidden"}>${isSlide ? "スライドを編集" : "ツールを編集"}</button>` : `
             <label class="replace-control" for="replace-${escapeHtml(item.id)}" aria-label="${title}を上書き">
               画像を上書き
@@ -1635,6 +1702,10 @@
       addSlide.disabled = !uploadAllowed;
       if (!canUpload() && slidePicker.isOpen()) slidePicker.close();
       if (!canUpload() && editor.open) editor.close();
+      if (!canUpload()) {
+        if (orderEditor.open) orderEditor.close();
+        draftOrders.clear();
+      }
       uploadControl.hidden = !currentUser;
       uploadNote.hidden = !currentUser;
       uploadControl.setAttribute("aria-disabled", String(!uploadAllowed));
@@ -1654,7 +1725,8 @@
     }
 
     function applyLocalCustomOrder() {
-      materials.forEach((item, index) => { item.sortOrder = index + 1; });
+      draftOrders.clear();
+      materials.forEach((item, index) => draftOrders.set(item.id, index + 1));
     }
 
     function moveVisibleItem(fromIndex, direction) {
@@ -1693,20 +1765,140 @@
         return;
       }
       const entries = visibleEntries();
-      if (!entries.length) return;
+      if (!entries.length || entries.some(({item}) => pending(item))) return;
+      if (entries.length > 999) {
+        setMessage("表示順は999までです。対象を999件以内に絞り込んでください。");
+        return;
+      }
       const batch = writeBatch(db);
       entries.forEach(({ item }, index) => {
         batch.update(doc(db, "materials", item.id), { sortOrder: index + 1, orderUpdatedAt: serverTimestamp() });
       });
       try {
         await batch.commit();
+        draftOrders.clear();
         sortSelect.value = "custom";
+        renderGallery();
         showSuccessMessage("現在表示されている順番を保存しました。次回以降もこの順番で表示できます。");
       } catch (error) {
         console.error("Order save failed", error);
         showFirebaseError("並び順保存", error);
       }
     }
+
+    const orderEditor = document.getElementById("orderEditor");
+    const orderInput = document.getElementById("orderInput");
+    const orderSave = document.getElementById("orderSave");
+    const orderCancel = document.getElementById("orderCancel");
+    const orderError = document.getElementById("orderError");
+    const orderNotice = document.getElementById("orderNotice");
+    const orderPattern = /^[1-9][0-9]{0,2}$/;
+    let orderEdit = null;
+
+    function editOrder(id) {
+      const item = materials.find(entry => entry.id === id);
+      if (!canUpload() || !item || pending(item) || orderEditor.open) return;
+      orderEdit = { id, original: item.sortOrder, saving: false, previous: "" };
+      document.getElementById("orderTitle").textContent = item.title || item.originalFileName || "無題の画像";
+      orderInput.readOnly = orderCancel.disabled = false;
+      orderSave.textContent = "保存";
+      orderInput.value = validOrder(item.sortOrder) ? String(item.sortOrder) : "";
+      validateOrder();
+      orderEditor.hidden = false;
+      orderEditor.showModal();
+      orderInput.select();
+    }
+
+    function invalidOrder() {
+      orderInput.setAttribute("aria-invalid", "true");
+      orderSave.disabled = true;
+      orderNotice.textContent = "";
+      orderError.textContent = "先頭に0を付けず、1〜999の半角数字だけを入力してください。";
+    }
+
+    function validateOrder() {
+      if (!orderEdit || orderEdit.saving) return;
+      const value = orderInput.value;
+      if (value && !orderPattern.test(value)) {
+        // Never truncate a paste such as 1234 into a valid, unintended 123.
+        orderInput.value = orderEdit.previous;
+        invalidOrder();
+        return;
+      }
+      orderEdit.previous = value;
+      orderError.textContent = "";
+      orderInput.removeAttribute("aria-invalid");
+      const number = Number(value);
+      orderSave.disabled = !validOrder(number) || number === orderEdit.original;
+      const duplicate = value && materials.some(item => item.id !== orderEdit.id && item.sortOrder === number);
+      orderNotice.textContent = duplicate ? "同じ番号が使われています。先に登録した資料が上に並びます。" : "";
+      if (draftOrders.size) orderNotice.textContent += "「前へ」「後へ」やドラッグによる移動は、別途「現在の表示順で保存」で確定します。";
+    }
+
+    orderInput.addEventListener("input", validateOrder);
+    // A single-line input can silently strip line breaks from the clipboard.
+    orderInput.addEventListener("paste", event => {
+      const text = event.clipboardData?.getData("text/plain") || "";
+      if (!orderPattern.test(text) || event.clipboardData?.files.length) {
+        event.preventDefault();
+        if (!orderEdit?.saving) invalidOrder();
+      }
+    });
+    orderInput.addEventListener("drop", event => event.preventDefault());
+    orderCancel.addEventListener("click", () => orderEditor.close());
+    orderEditor.addEventListener("cancel", event => {
+      if (orderEdit?.saving) event.preventDefault();
+    });
+    orderEditor.addEventListener("close", () => {
+      if (orderEditor.open) return;
+      orderEdit = null;
+      orderEditor.hidden = true;
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const edit = orderEdit;
+      if (!canUpload() || !orderEditor.open || !edit || edit.saving) return;
+      const raw = orderInput.value;
+      if (orderInput.hasAttribute("aria-invalid") || !orderPattern.test(raw)) return invalidOrder();
+      const number = Number(raw);
+      if (!validOrder(number) || number === edit.original) return;
+
+      const changed = new Error("Order changed");
+      edit.saving = orderInput.readOnly = orderSave.disabled = orderCancel.disabled = true;
+      orderSave.textContent = "保存中…";
+      orderError.textContent = "";
+      try {
+        const target = doc(db, "materials", edit.id);
+        await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(target);
+          const data = snapshot.exists() ? snapshot.data() : null;
+          if (!canUpload() || !orderEditor.open || edit !== orderEdit || !data ||
+              data.removed || !Object.is(data.sortOrder, edit.original)) throw changed;
+          transaction.update(target, { sortOrder: number, orderUpdatedAt: serverTimestamp() });
+        });
+        if (edit !== orderEdit || !canUpload()) return;
+        draftOrders.delete(edit.id);
+        sortSelect.value = "custom";
+        orderEditor.close();
+        renderGallery();
+        showSuccessMessage("この資料の表示順を " + number + " に保存しました。");
+        const card = [...gallery.querySelectorAll(".viewer-card")].find(el => el.dataset.materialId === edit.id);
+        card?.querySelector("[data-edit-order]")?.focus({ preventScroll: true });
+        card?.scrollIntoView({ block: "nearest" });
+      } catch (error) {
+        if (edit !== orderEdit || !canUpload()) return;
+        orderError.textContent = error === changed
+          ? "この資料は変更または削除されました。閉じて最新の表示順を確認してください。"
+          : "保存できませんでした。通信状態と編集権限を確認してください。";
+        orderSave.disabled = error === changed;
+      } finally {
+        if (edit === orderEdit) {
+          edit.saving = orderInput.readOnly = orderCancel.disabled = false;
+          orderSave.textContent = "保存";
+        }
+      }
+    });
 
     function maximizeFromList(index) {
       applyCardSize(maxCardSize);
@@ -1922,7 +2114,7 @@
     });
 
     document.addEventListener("paste", async (event) => {
-      if (editor.open || slidePicker.isOpen()) return;
+      if (orderEditor.open || editor.open || slidePicker.isOpen()) return;
       const clipboardFiles = [...event.clipboardData?.items || []]
         .filter((item) => item.kind === "file")
         .map((item) => item.getAsFile())
@@ -1956,6 +2148,11 @@
     });
 
     gallery.addEventListener("click", async (event) => {
+      const orderButton = event.target.closest("[data-edit-order]");
+      if (orderButton) {
+        editOrder(orderButton.closest(".viewer-card").dataset.materialId);
+        return;
+      }
       const edit = event.target.closest("[data-edit-tool]");
       if (edit) {
         editTool(materials[Number(edit.dataset.editTool)]);
@@ -2147,6 +2344,12 @@
       const catalog = galleryEntries(snapshot.docs.map(snapshotDoc => ({
         ...snapshotDoc.data(), id: snapshotDoc.id
       })));
+      if (draftOrders.size) {
+        const next = new Map(catalog.entries.map(item => [item.id, item]));
+        for (const item of materials) {
+          if (!next.has(item.id) || next.get(item.id).sortOrder !== item.sortOrder) draftOrders.delete(item.id);
+        }
+      }
       materials.splice(0, materials.length, ...catalog.entries);
       pendingApps = catalog.pending;
       if (!snapshot.metadata?.fromCache) registerBuiltIns();

@@ -1,3 +1,7 @@
+/* Reserve space before loading and use the natural ratio in image-only mode. */
+body.image-only-view .gallery .image-wrap img { aspect-ratio: auto 16 / 9; }
+.gallery .image-wrap img[data-src] { opacity: 0; }
+
 .tool-stage {
   position: relative;
   aspect-ratio: 16 / 9;

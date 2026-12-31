@@ -92,9 +92,11 @@ the list. Open the quick check with `?tool=enneagram-check` or use
 before returning to the gallery. Reset clears choices and keeps the current
 selection mode.
 
-Open エニアグラム3分類図鑑 via `?tool=enneagram-atlas` or directly at
+Open 丸わかりエニアグラム大辞典 via `?tool=enneagram-atlas` or directly at
 `tools/enneagram-atlas/`. It uses the standard scrollable frame so the sticky
-headers stay visible. External references open in the standalone version.
+headers stay visible. 「すべてのタブを閉じる」 folds all sections, including nested
+details, without clearing the in-memory Myタイプ selections. External references
+open in the standalone version.
 
 Run `node tests/gallery-tools.mjs` (Node 22.12 or later) for offline checks.
 The browser test above also covers the mixed list, a reverse lookup, the

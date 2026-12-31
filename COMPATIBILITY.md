@@ -74,9 +74,10 @@ ordering fields as images. They have no image upload, overwrite, or Storage
 deletion. 「一覧から外す」 removes a registration, not the deployed HTML.
 Image-only mode and the read-only legacy viewer omit apps.
 
-The Enneagram reference chart and quick check ship as default entries in
+The Enneagram reference chart, quick check and atlas ship as default entries in
 `gallery-tools.js`. The first administrator session creates missing records
-at `materials/tool-enneagram` and `materials/tool-enneagram-check` in separate
+at `materials/tool-enneagram`, `materials/tool-enneagram-check` and
+`materials/tool-enneagram-atlas` in separate
 Firestore transactions. Each transaction preserves existing records.
 A saved document takes precedence, including a removal marker (`removed: true`)
 to prevent automatic re-creation. No changes to Firebase rules are needed.
@@ -90,6 +91,10 @@ the list. Open the quick check with `?tool=enneagram-check` or use
 `tools/enneagram-check/` on its own. Escape closes an open detail dialog
 before returning to the gallery. Reset clears choices and keeps the current
 selection mode.
+
+Open エニアグラム3分類図鑑 via `?tool=enneagram-atlas` or directly at
+`tools/enneagram-atlas/`. It uses the standard scrollable frame so the sticky
+headers stay visible. External references open in the standalone version.
 
 Run `node tests/gallery-tools.mjs` (Node 22.12 or later) for offline checks.
 The browser test above also covers the mixed list, a reverse lookup, the

@@ -151,7 +151,7 @@ async function checkAtlas(browser, mobile) {
   const {page, errors} = await gallery(browser, mobile);
   const card = page.locator('[data-material-id="tool-enneagram-atlas"]');
   const atlas = card.frameLocator("iframe");
-  const title = "エニアグラム3分類図鑑";
+  const title = "丸わかりエニアグラム大辞典";
   assert.equal(await card.locator(".tool-bar strong").innerText(), title);
   assert.equal(await card.locator(".tool-bar a").getAttribute("href"), "tools/enneagram-atlas/");
   assert.equal(await card.locator("iframe").getAttribute("sandbox"), "allow-scripts");
@@ -163,6 +163,7 @@ async function checkAtlas(browser, mobile) {
     await card.locator(".tool-start").click();
   }
   await card.locator(".tool-close").waitFor();
+  assert.equal(await card.locator("iframe").getAttribute("title"), title);
   assert.equal(await atlas.locator("h1").innerText(), title);
   assert.equal(await atlas.locator(".topic").count(), 4);
   assert.equal(await atlas.locator(".card").count(), 12);
@@ -189,6 +190,16 @@ async function checkAtlas(browser, mobile) {
   assert.equal(await page.locator(".tool-open").count(), 1);
   assert.equal(await atlas.locator(".my-choice:checked").count(), 2);
   assert.equal(await atlas.locator(".profile .my-tag:visible").count(), 2);
+  await atlas.locator(".item-9 .type-name-link").click();
+  await atlas.locator("#type-profile-9[data-current]").waitFor();
+  await atlas.locator("#collapse-all").click();
+  await atlas.locator("details[open]").waitFor({state: "detached"});
+  assert.equal(await atlas.locator(".toggle:checked,.matrix-hit").count(), 0);
+  assert.equal(await atlas.locator("h1").evaluate(() => scrollY), 0);
+  assert.equal(await atlas.locator(".my-choice:checked").count(), 2);
+  await atlas.locator(".chapters a[href='#lookup']").click();
+  await atlas.locator(".matrix-block[open]").waitFor();
+  assert.equal(await atlas.locator("details[open]").count(), 1);
   await page.evaluate(() => window.refresh());
   assert.equal(await atlas.locator(".my-choice:checked").count(), 2);
   await page.goto(base + "?tool=enneagram-atlas");
@@ -255,7 +266,7 @@ async function checkImageLoading(browser, mobile) {
 async function checkEditor(browser) {
   const {page, errors} = await gallery(browser, false, true);
   assert.equal(await page.evaluate(() => window.data["tool-enneagram-check"].appUrl), "tools/enneagram-check/");
-  assert.equal(await page.evaluate(() => window.data["tool-enneagram-atlas"].title), "エニアグラム3分類図鑑");
+  assert.equal(await page.evaluate(() => window.data["tool-enneagram-atlas"].title), "丸わかりエニアグラム大辞典");
   await page.locator("#toolbarToggle").click();
   await page.locator("#addSlide").click();
   const picker = page.locator("dialog.slide-picker");

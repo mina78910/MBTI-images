@@ -23,8 +23,17 @@ for (const base of hosts) {
   assert.deepEqual(galleryEntries([firstTool, firstSlide]).pending, [enneagramCheck, enneagramAtlas]);
   assert.deepEqual(galleryEntries([firstTool, firstSlide, enneagramCheck]).pending, [enneagramAtlas]);
   assert.equal(toolPath(base + "tools/enneagram-atlas/index.html"), enneagramAtlas.appUrl);
-  assert.equal(shipped.entries[4].title, "エニアグラム3分類図鑑");
+  assert.equal(shipped.entries[4].title, "丸わかりエニアグラム大辞典");
   assert(Number.isFinite(shipped.entries[4].createdAt.seconds));
+  const previous = "エニアグラム3分類図鑑";
+  const legacy = Object.freeze({ ...enneagramAtlas, title: previous, sortOrder: 8,
+    appUrl: base + "tools/enneagram-atlas/index.html", tags: Object.freeze([previous, "独自タグ"]) });
+  const migrated = galleryEntries([legacy, firstTool, firstSlide, enneagramCheck]);
+  assert.deepEqual(migrated.pending, []);
+  assert.deepEqual(migrated.entries[0], { ...legacy, title: enneagramAtlas.title,
+    tags: [enneagramAtlas.title, "独自タグ", "3分類"] });
+  assert.equal(migrated.entries.length, 4);
+  assert.equal(galleryEntries([{ ...firstTool, title: previous }]).entries[0].title, previous);
   const savedAtlas = { ...enneagramAtlas, title: "図鑑の編集", sortOrder: 4 };
   const savedCheck = { ...enneagramCheck, title: "編集済み", sortOrder: 3 };
   const edited = { ...firstTool, tags: ["変更済み"], sortOrder: 7 };

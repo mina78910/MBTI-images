@@ -25,8 +25,8 @@ export const enneagramCheck = Object.freeze({
 export const enneagramAtlas = Object.freeze({
   id: "tool-enneagram-atlas",
   type: "app",
-  title: "エニアグラム3分類図鑑",
-  tags: ["エニアグラム", "ツール", "エニアグラム3分類図鑑", "センター", "ホーナイ", "ハーモニック", "ハーモニクス", "ポジション", "対象関係"],
+  title: "丸わかりエニアグラム大辞典",
+  tags: ["エニアグラム", "ツール", "丸わかりエニアグラム大辞典", "3分類", "センター", "ホーナイ", "ハーモニック", "ハーモニクス", "ポジション", "対象関係"],
   appUrl: "tools/enneagram-atlas/"
 });
 export const builtIns = [firstTool, firstSlide, enneagramCheck, enneagramAtlas];
@@ -54,11 +54,21 @@ function localPath(directory, input, base = document.baseURI) {
   }
 }
 
+// Older gallery records take precedence over the built-in entry. Update the
+// original title in the view only, preserving custom names, tags and ordering.
+function displayAtlasTitle(item) {
+  const previous = "エニアグラム3分類図鑑";
+  if (item.type !== "app" || item.title !== previous || toolPath(item.appUrl) !== enneagramAtlas.appUrl) return item;
+  const tags = Array.isArray(item.tags) ? item.tags : [];
+  return { ...item, title: enneagramAtlas.title,
+    tags: [...new Set([...tags.map(tag => tag === previous ? enneagramAtlas.title : tag), enneagramAtlas.title, "3分類"])] };
+}
+
 // Show built-ins before the first admin visit. Never overwrite an edit or a removal.
 export function galleryEntries(records) {
   const pending = builtIns.filter(entry => !records.some(item => item.id === entry.id ||
     (item.type === "app" && (toolPath(item.appUrl) || slidePath(item.appUrl)) === entry.appUrl)));
-  const entries = records.filter(item => item.type !== "app" || !item.removed);
+  const entries = records.filter(item => item.type !== "app" || !item.removed).map(displayAtlasTitle);
   for (const item of pending) {
     const date = publishedAt[item.id];
     entries.push({ ...item, createdAt: { seconds: Date.parse(date) / 1000 } });

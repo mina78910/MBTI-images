@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, noimageindex"><title>エニアグラム3分類図鑑</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, noimageindex"><title>丸わかりエニアグラム大辞典</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#192f4a;background:white;font:16px/1.65 Meiryo,"Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
@@ -336,7 +336,7 @@ header{margin-bottom:8px}
 .chapters a[aria-current],html:not(.guided) main:not(:has(:target)) .chapters a:first-child,
 html:not(.guided) main:has(#lookup:target,#open-lookup:target,.startpoint:target) .chapters a:first-child,
 html:not(.guided) main:has(#groups:target,.panel:target,.row:target) .chapters a:nth-child(2),
-html:not(.guided) main:has(#types:target,.profile:target,.profile :target) .chapters a:last-child{
+html:not(.guided) main:has(#types:target,.profile:target,.profile :target) .chapters a:last-of-type{
  color:#0d54a8;box-shadow:inset 0 -3px #2164ae;background:linear-gradient(#fff,#f2f7fe)}
 .chapters a[aria-current] span{color:inherit}
 #lookup,#groups,#types,.profile,.panel{outline:none;scroll-margin-top:calc(var(--bar) + 10px)}
@@ -950,12 +950,37 @@ html:not(.guided) #groups .card>.toggle{top:calc(0px - var(--groups-top));scroll
  #type-profile-3 .type-aliases{letter-spacing:-.06em}
 }
 
+
+/* Share the sticky navigation row so the action never covers a heading. */
+@media screen {
+ .guided .chapters{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+ #collapse-all:not([hidden]){display:flex;align-items:center;justify-content:center;gap:5px;margin:3px;padding:0 12px;border:1px solid #bfd0df;border-radius:9px;background:#edf3f8;color:#20466b;cursor:pointer;font-family:inherit;touch-action:manipulation}
+ #collapse-all span{font-family:inherit;font-size:13px;font-weight:700;line-height:1.3;color:inherit;word-break:keep-all;overflow-wrap:normal}
+ #collapse-all:focus-visible{outline:2px solid #1b5795;outline-offset:1px}
+ #collapse-all:active{background:#d5e5f3}
+}
+@media screen and (hover:hover){#collapse-all:hover{background:#deebf6;border-color:#8da9c4}}
+@media screen and (max-width:490px){
+ .guided .chapters a span{display:none}
+ #collapse-all:not([hidden]){padding-inline:8px;gap:3px}
+ #collapse-all span{font-size:12px}
+}
+@media screen and (max-width:410px){
+ #collapse-all span{width:6.1em}
+ #collapse-all:not([hidden]){padding-inline:6px}
+}
+@media screen and (max-width:340px){
+ header h1{font-size:clamp(16px,6vw,20px);letter-spacing:.01em}
+ #collapse-all svg{display:none}
+ #collapse-all:not([hidden]){padding-inline:4px}
+}
 </style></head><body><main><span class="startpoint" aria-hidden="true" id="home2"></span><span class="startpoint" aria-hidden="true" id="home0"></span><span class="startpoint" aria-hidden="true" id="home1"></span><span class="startpoint" aria-hidden="true" id="home3"></span>
-<header><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#18395e"/><path d="M9 10h5v20H9zm8 0h5v20h-5zm8 0h5l3 19-5 1z" fill="white"/></svg><h1 tabindex="-1">エニアグラム3分類図鑑</h1></header>
-<nav class="chapters" aria-label="図鑑の目次">
+<header><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#18395e"/><path d="M9 10h5v20H9zm8 0h5v20h-5zm8 0h5l3 19-5 1z" fill="white"/></svg><h1 tabindex="-1">丸わかりエニアグラム大辞典</h1></header>
+<nav class="chapters" aria-label="大辞典の目次">
 <a href="#open-lookup"><span>01</span>早見表</a>
 <a href="#groups"><span>02</span>3分類</a>
 <a href="#types"><span>03</span>9タイプ</a>
+<button type="button" id="collapse-all" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 6-6 6 6m-12 6 6-6 6 6"/></svg><span>すべての<wbr>タブを閉じる</span></button>
 </nav>
 <section id="lookup" tabindex="-1" aria-label="タイプ別早見表">
 <details open class="matrix-block">
@@ -1429,7 +1454,7 @@ html:not(.guided) #groups .card>.toggle{top:calc(0px - var(--groups-top));scroll
       if(!last)updateView();
       const atEnd=window.scrollY+innerHeight>=root.scrollHeight-3;
       const index=window.scrollY<=1?0:last?2:(groupBlock.getBoundingClientRect().top<line||atEnd)?1:0;
-      for(const [i,link] of [...chapters.children].entries()){
+      for(const [i,link] of [...chapters.querySelectorAll('a')].entries()){
         if(i===index)link.setAttribute('aria-current','location');
         else link.removeAttribute('aria-current');
       }
@@ -1556,6 +1581,27 @@ html:not(.guided) #groups .card>.toggle{top:calc(0px - var(--groups-top));scroll
   function clearHit(){
     document.querySelector('.matrix-hit')?.classList.remove('matrix-hit');
   }
+  const closeAll=document.getElementById('collapse-all');
+  closeAll.hidden=false;
+  closeAll.addEventListener('click',()=>{
+    // Cancel unfinished jumps and disclosures before folding even hidden children.
+    stop();
+    endSelection();
+    clearHit();
+    const expanded=document.querySelectorAll('details[open]');
+    for(const section of expanded)finishSection(section,false);
+    for(const box of document.querySelectorAll('.cards .toggle:checked'))box.checked=false;
+    if(location.hash)location.hash='home0';
+    move(0);
+    track();
+    if(expanded.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      for(const part of [groupBlock,profiles]){
+        part.animate?.([{transform:'translateY(20px)',opacity:.65},{transform:'none',opacity:1}],
+          {duration:240,easing:'ease-out'});
+      }
+    }
+  });
+
   for(const link of document.querySelectorAll('.topic,.to-list,.home-link,.type-matrix a,.chapters a,.type-picker a,.profile-links a,.group-picker a,.back-top')){
 
     link.addEventListener('click',event=>{
